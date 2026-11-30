@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "timestamp_utc": "2026-11-30T14:51:51.478076+00:00",
+  "timestamp_utc": "2026-11-30T15:55:00.411190+00:00",
   "repository": "PanzerOg/Blog-Equipo-M6-PACS",
   "branch": "main",
-  "commit_sha": "6046287f9e44712fd37122c3400701deddd2f83d",
-  "commit_short": "6046287",
-  "commit_message": "KAN-69 #comment Actualizar Manual Definitivo para el equipo con guia desde cero y plan de 2 semanas",
+  "commit_sha": "08cab636c4c2e72aca3204d11b1aab2e7cb0a47a",
+  "commit_short": "08cab63",
+  "commit_message": "KAN-69 #comment Agregar Arquitectura Agentica C4 con bucle de decision, revision y autocorreccion",
   "actor": "PanzerOg",
-  "run_id": "46443574776",
-  "run_number": 5,
-  "run_url": "https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions/runs/46443574776",
+  "run_id": "46455655554",
+  "run_number": 6,
+  "run_url": "https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions/runs/46455655554",
   "tests_total": 9,
   "tests_passed": 9,
   "tests_failures": 0,
@@ -110,7 +110,7 @@
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "time_sec": 1.058
+      "time_sec": 1.035
     },
     {
       "suite": "com.software.spring.integration.AnuncioFlowIntegrationTest",
@@ -119,7 +119,7 @@
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "time_sec": 2.712
+      "time_sec": 2.763
     },
     {
       "suite": "com.software.spring.service.ComentarioServiceUnitTest",
@@ -128,7 +128,7 @@
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "time_sec": 0.044
+      "time_sec": 0.086
     }
   ],
   "backend_status": "success",
