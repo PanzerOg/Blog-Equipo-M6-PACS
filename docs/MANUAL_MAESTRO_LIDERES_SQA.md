@@ -1,49 +1,74 @@
-# Manual Maestro de Operación del Ecosistema SQA — Equipo M6 (*The Blog*)
+# Manual Definitivo del Ecosistema SQA — Guía Paso a Paso para Todos los Líderes (Equipo M6)
 
-| Metadato ISO/IEC/IEEE 15289 | Valor |
+| Ficha del Documento (ISO/IEC/IEEE 15289) | Detalle |
 | :--- | :--- |
-| **Propósito** | Guía operativa unificada para que los 4 líderes del equipo utilicen el ecosistema CI/CD, Atlassian MCP, Monitor en Tiempo Real y Agentes |
-| **Destinatarios** | Gabriel López (*Líder General*), Andrés Cardozo (*Tester*), Nahomi Abella (*Métricas*), Rebeca López (*Escriba-Auditora*) |
-| **Elaborado por** | José Alejandro Montes de Oca Tineo — Líder Tecnológico / DevOp (`KAN-69`) |
-| **Complementa a** | [GUIA_ECOSISTEMA_AGENTICO.md](GUIA_ECOSISTEMA_AGENTICO.md) · [AGENTS.md](../AGENTS.md) · [backend/TESTING.md](../backend/TESTING.md) |
-| **Fecha límite de entrega final** | Lunes 14 de diciembre de 2026 — 23:55 (Módulo 7) |
+| **Propósito** | Manual único, en lenguaje directo y paso a paso desde cero, para que los 4 líderes operen todas las herramientas del proyecto |
+| **Equipo Destinatario** | **Gabriel López** (*Líder General*), **Andrés Cardozo** (*Tester*), **Nahomi Abella** (*Métricas*), **Rebeca López** (*Escriba-Auditora*) |
+| **Preparado por** | José Alejandro Montes de Oca Tineo — Líder Tecnológico / DevOp (`KAN-69`) |
+| **Sistema Bajo Evaluación** | *The Blog* (Backend Java 17 / Spring Boot 3.5.6 + Frontend Vue 3) · Foco: **Adecuación Funcional** (ISO/IEC 25010) |
+| **Entrega Final (Módulo 7)** | **Lunes 14 de diciembre de 2026 — 23:55** *(Cierre de ejecuciones: Sábado 12 dic)* |
 
 ---
 
-## 1. Panel Central de Accesos del Ecosistema
+## 1. Cómo funciona todo en 2 minutos (sin tecnicismos)
 
-Guarda estos enlaces en favoritos; todos están interconectados en vivo tras cada `git push` en `main`:
+Ya toda la infraestructura técnica quedó armada, probada y corriendo en la nube. **Ustedes no tienen que configurar servidores, pipelines ni scripts.** Lo único que deben hacer es usar lo que ya está conectado:
 
-| Componente | Enlace Oficial | Uso Principal |
+1. **En tu computadora (Antigravity IDE):** Abres la carpeta del repositorio y el asistente de IA lee automáticamente las reglas del equipo ([AGENTS.md](../AGENTS.md)) y tu guía de rol (`.agents/skills/`). Además, si conectas el acceso de **Atlassian (MCP)** en 3 minutos, tu asistente puede leer en vivo Jira y Confluence sin que tengas que copiar y pegar tickets a mano.
+2. **Al guardar cambios en GitHub (`git push`):** Cada vez que alguien del equipo sube pruebas o cambios al repositorio, **GitHub Actions** despierta automáticamente un robot en la nube que:
+   - Corre por separado las pruebas **Unitarias**, de **Integración** y por **Categorías ISO 25010** (*Completitud, Corrección y Pertinencia*).
+   - Calcula cuántas líneas y ramas del código quedaron cubiertas (**JaCoCo**) y verifica que el frontend Vue compile sin errores.
+3. **Actualización automática en tiempo real:** Sin que nadie mueva un dedo, ese mismo robot envía los resultados al instante a:
+   - **Google Sheets** (pestañas `Datos_CI_TiempoReal` y `MONITOR_DINAMICO_TIEMPO_REAL`, sin dañar tus hojas de Fase 1).
+   - **El Monitor Web en vivo** (gráficos, semáforo e historial de las últimas corridas).
+   - **Discord** (aviso en el canal del equipo con el resultado y los enlaces).
+
+> **Regla fundamental del Proyecto Final:** Nuestro objetivo **NO es corregir el código fuente de *The Blog***, sino probarlo rigurosamente, capturar fallas reales con evidencia verificable, hacer **Análisis de Causa Raíz (RCA)** y demostrar trazabilidad entre los defectos estáticos de la Fase 1 (`KAN-60` a `KAN-67`) y las pruebas dinámicas de esta Fase 2.
+
+---
+
+## 2. Enlaces Oficiales del Ecosistema (Guárdalos en Favoritos)
+
+| Herramienta | Enlace Directo | Para qué la usas |
 | :--- | :--- | :--- |
-| **Monitor Web en Tiempo Real** | https://panzerog.github.io/Blog-Equipo-M6-PACS/ | Semáforo SQA, KPIs, desglose ISO 25010, gráficos JaCoCo, 6 procesos SQA e historial de corridas |
-| **Google Sheets Dinámico** | https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit | Pestañas `Datos_CI_TiempoReal` y `MONITOR_DINAMICO_TIEMPO_REAL` (además de `Datos_Jira_Raw`, `Datos_Checklists_Estaticas` y `DASHBOARD_METRICAS_PACS`) |
-| **Dashboard Sheets Fase 1** | https://noashigod.github.io/Dashboard_SQA_M6_sheet/ | Referencia de métricas de Jira de la Fase 1 |
-| **Repositorio GitHub** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS | Código fuente de *The Blog*, pruebas JUnit 5, skills agénticos y documentación |
-| **Pipeline GitHub Actions** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions | Ejecución de pruebas `@Tag`, build Vue, descarga de reportes Surefire/JaCoCo |
-| **Tablero Jira (`KAN`)** | https://sqa-team-m6.atlassian.net/jira/software/projects/KAN/boards | Backlog, hallazgos estáticos (`KAN-60`..`KAN-67`), tareas DevOp (`KAN-69`) y hallazgos dinámicos |
-| **Confluence Hub** | https://sqa-team-m6.atlassian.net/wiki/spaces/SQA/pages/6717610 | Página `05. Ecosistema Tecnológico, Métricas y Gobernanza` y actas de revisión |
-| **Canal Discord del Equipo** | Canal con webhooks configurados (`GitHub APP` + `SQA CI/CD Bot`) | Alertas instantáneas por cada commit con Semáforo, conteo por `@Tag` y cobertura JaCoCo |
+| **Monitor Web en Tiempo Real** | https://panzerog.github.io/Blog-Equipo-M6-PACS/ | Ver el Semáforo (`VERDE`/`AMARILLO`/`ROJO`), gráficos JaCoCo, desglose ISO 25010 y estado de los 6 procesos SQA |
+| **Google Sheets Dinámico** | https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit | Revisar métricas en vivo en `Datos_CI_TiempoReal` y `MONITOR_DINAMICO_TIEMPO_REAL` junto a Fase 1 |
+| **Dashboard Sheets Fase 1** | https://noashigod.github.io/Dashboard_SQA_M6_sheet/ | Referencia de métricas iniciales de Jira |
+| **Repositorio GitHub** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS | Código, pruebas automatizadas, manuales y entregables DevOp |
+| **GitHub Actions (Robot CI)** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions | Ver corridas, ejecutar pruebas bajo demanda (`Run workflow`) y descargar reportes |
+| **Tablero Jira (`KAN`)** | https://sqa-team-m6.atlassian.net/jira/software/projects/KAN/boards | Gestionar hallazgos (`KAN-60`..`KAN-67`), tareas y tickets dinámicos |
+| **Confluence Hub (Ecosistema)** | https://sqa-team-m6.atlassian.net/wiki/spaces/ASEGURAMIE/pages/6717610 | Página `05. Ecosistema Tecnológico, Métricas y Gobernanza` |
+| **Confluence 05.1 — Arquitectura UML** | https://sqa-team-m6.atlassian.net/wiki/x/AgA-AQ | Diagramas UML del ecosistema y matriz de 6 procesos SQA (listo para el informe) |
+| **Confluence 05.2 — Autoevaluación** | https://sqa-team-m6.atlassian.net/wiki/x/AYA-AQ | Evaluación crítica bajo ISO/IEC 25010 e ISO/IEC 25059 |
 
 ---
 
-## 2. Configuración Inicial Común en tu Máquina (5 minutos, una sola vez)
+## 3. Arranque Desde Cero en Tu Computadora (5 pasos, una sola vez)
 
-1. **Clonar o actualizar el repositorio y abrirlo en Antigravity / Antigravity IDE:**
+Sigue estos pasos hoy mismo antes de trabajar en equipo:
+
+1. **Descarga o actualiza el repositorio:**
+   Abre PowerShell (Windows) o Terminal (macOS/Linux):
    ```powershell
    git clone https://github.com/PanzerOg/Blog-Equipo-M6-PACS.git
    cd Blog-Equipo-M6-PACS
    ```
-   *(Si ya lo tenías clonado, ejecuta `git pull origin main`).* Abre esa carpeta raíz como workspace en Antigravity para que cargue automáticamente `AGENTS.md` y los 4 skills de `.agents/skills/`.
+   *(Si ya lo descargaste antes, entra a la carpeta y ejecuta `git pull origin main` para traer todo lo nuevo).*
 
-2. **Configurar tu correo UCAB en Git (trazabilidad de autoría):**
+2. **Abre la carpeta raíz en Antigravity / Antigravity IDE:**
+   Abre exactamente la carpeta `Blog-Equipo-M6-PACS`. Al hacerlo, Antigravity cargará solo `AGENTS.md` y los 4 skills de tu equipo.
+
+3. **Identifícate en Git con tu correo UCAB:**
    ```powershell
    git config user.name "Tu Nombre"
    git config user.email "tu.correo@est.ucab.edu.ve"
    ```
 
-3. **Conectar el servidor MCP oficial de Atlassian (`atlassian`) en Antigravity:**
-   - Edita `%USERPROFILE%\.gemini\config\mcp_config.json` (Windows) o `~/.gemini/config/mcp_config.json` (macOS/Linux) y agrega dentro de `"mcpServers"`:
+4. **Conecta Atlassian MCP (para que tu agente lea Jira y Confluence en vivo):**
+   - Abre el archivo de configuración global:
+     - Windows: `%USERPROFILE%\.gemini\config\mcp_config.json`
+     - macOS/Linux: `~/.gemini/config/mcp_config.json`
+   - Agrégale el bloque `"atlassian"` (si ya tienes otros servidores dentro de `"mcpServers"`, solo añade esa entrada):
      ```json
      {
        "mcpServers": {
@@ -53,143 +78,124 @@ Guarda estos enlaces en favoritos; todos están interconectados en vivo tras cad
        }
      }
      ```
-   - En Antigravity abre **MCP Servers → Manage MCP Servers → Refresh → Authenticate** junto a `atlassian`, inicia sesión con tu cuenta UCAB de `sqa-team-m6.atlassian.net` y confirma que aparezca en verde (`26 tools enabled`).
+   - Guarda el archivo. En Antigravity ve a **MCP Servers → Refresh → Authenticate** junto a `atlassian`, inicia sesión con tu correo UCAB de `sqa-team-m6.atlassian.net` y confirma que aparezca en verde (`26 tools enabled`).
+   - *Nota importante:* Si otro día ves que Jira/Confluence da error de sesión vencida (`refresh_token is invalid`), solo repite **Sign out / Authenticate** en el panel de MCP Servers y listo.
 
-4. **(Opcional) Instalar Atlassian Teamwork Graph CLI (`twg`):**
-   Útil si deseas consultar Jira desde PowerShell con `twg work query` o verificar salud con `twg doctor`. Para trabajo normal dentro de Antigravity IDE, el MCP `atlassian` del paso 3 ya cubre todo sin pasos adicionales.
-
----
-
-## 3. Playbooks Operativos Paso a Paso por Rol
-
-### 3.1 Para Andrés Cardozo — Líder Funcional / Analista de Pruebas y Tester
-- **Tu skill asignado:** `sqa-tester-dinamico` ([SKILL.md](../.agents/skills/sqa-tester-dinamico/SKILL.md))
-- **Reglas técnicas obligatorias ([TESTING.md](../backend/TESTING.md) y [AGENTS.md](../AGENTS.md)):**
-  - **NUNCA** leas ni modifiques `backend/data/*.json` desde ninguna prueba.
-  - Pruebas unitarias (`@Tag("unitaria")`): usa `@ExtendWith(MockitoExtension.class)` y mocks; sin levantar Spring ni disco.
-  - Pruebas de integración (`@Tag("integracion")`): usa `@SpringBootTest`, `@AutoConfigureMockMvc`, `@ActiveProfiles("test")` *(redirige JSON a `backend/target/test-data/`)* o `@TempDir`.
-  - Pruebas de categoría ISO/IEC 25010 (`@Tag("categoria")`): acompaña **siempre** cada método o clase con `@Tag("completitud")`, `@Tag("correccion")` o `@Tag("pertinencia")` y nombra los métodos incluyendo la subcaracterística (`completitud_...`, `correccion_...`, `pertinencia_...`) para que el colector automático `collect_ci_metrics.py` las contabilice exactamente en el dashboard y en Sheets.
-- **Tu flujo de trabajo con el agente:**
-  1. Invoca en Antigravity:
-     > *"Usa el skill `sqa-tester-dinamico`. Consulta vía MCP los tickets `KAN-60` al `KAN-67`, lee las clases reales en `backend/src/main/java/com/software/spring/` y construye la tabla de especificaciones (ISO 25010 × técnicas ISO/IEC/IEEE 29119-4) para el módulo X junto con el bloque de Validación de Pertinencia Humana."*
-  2. **Arbitraje humano obligatorio:** Revisa los casos propuestos, marca cada uno como `Aceptado`, `Ajustado` o `Rechazado` en la tabla de pertinencia y guarda esa evidencia para que Rebeca calcule la *Tasa de Rechazo de IA*.
-  3. **Validación local antes del push (desde `backend/`):**
-     ```powershell
-     .\mvnw.cmd test -Dgroups=unitaria -DfailIfNoTests=true
-     .\mvnw.cmd test -Dgroups=integracion -DfailIfNoTests=true
-     .\mvnw.cmd test -Dgroups=categoria -DfailIfNoTests=true
-     .\mvnw.cmd clean test jacoco:report
-     ```
-     *(En macOS/Linux sustituye `.\mvnw.cmd` por `./mvnw`).*
-  4. Verifica `git diff --stat -- backend/data` (debe salir vacío) y sube con la clave del ticket:
-     ```powershell
-     git add backend/src/test/
-     git commit -m "KAN-XX Agregar pruebas unitarias, integracion y categoria para ..."
-     git push origin main
-     ```
-  5. Si una prueba detecta un defecto nuevo del sistema, pide al agente redactar el ticket tipo `Error` en `KAN` (etiqueta `fase:dinamica`) y apruébalo antes de crearlo por MCP.
+5. **(Solo para Andrés — Tester) Precalienta Maven en casa con buen Wi-Fi:**
+   Antes de ir a la UCAB o empezar a programar pruebas, corre una vez esto desde `backend/` para que Java descargue sus librerías a tu disco:
+   ```powershell
+   cd backend
+   .\mvnw.cmd test
+   cd ..
+   ```
+   *(En macOS/Linux escribe `./mvnw test` en lugar de `.\mvnw.cmd test`).*
 
 ---
 
-### 3.2 Para Rebeca López — Escriba y Auditora
-- **Tu skill asignado:** `sqa-escriba-auditor` ([SKILL.md](../.agents/skills/sqa-escriba-auditor/SKILL.md))
-- **Qué controlas en el ecosistema:**
-  1. **Auditoría anti-alucinación sobre artefactos con IA:** Verificas código real citado, existencia de tickets `KAN-XX` en vivo vía MCP, cifras reales contra Surefire/JaCoCo y uso correcto de estándares (**ISO/IEC 25010, ISO/IEC 25059, ISO/IEC/IEEE 29119, 29148, 42010, 15289, 12207, IEEE 730**) sin cláusulas inventadas.
-  2. **Cálculo oficial de Tasa de Rechazo de IA:** Recoges las tablas de *Validación de Pertinencia Humana* completadas por Andrés y aplicas con el agente:
-     - `Tasa de Rechazo IA (%) = (R / N) * 100`
-     - `Tasa de Ajuste IA (%) = (AJ / N) * 100`
-     clasificando causas (`Alucinación técnica`, `Referencia normativa inválida`, `Fuera de dominio/ERS`, `Redundancia`, `Fallo de aislamiento de datos`).
-  3. **Verificación de metadatos ISO/IEC/IEEE 15289 y descarga de artefactos inmutables:**
-     - Entra en **GitHub Actions → última corrida en verde → Artifacts**: descarga **`sqa-backend-reports`** (contiene `surefire-reports/`, `sqa-reports/`, reporte navegable HTML `site/jacoco/index.html` y `sqa-ci-metrics.json`) y **`sqa-final-metrics`** (`final-sqa-metrics.json`) para respaldar cada auditoría y el informe final.
-  4. **Prompt recomendado:**
-     > *"Usa el skill `sqa-escriba-auditor`. Audita el entregable/propuesta X verificando las páginas de Confluence (`6717610`, `6914049`, `16941062`, `18448385`), los tickets `KAN` y los reportes reales del repositorio; valida metadatos ISO 15289 y calcula la matriz de Tasa de Rechazo de IA."*
+## 4. Plan de Choque de las Últimas 2 Semanas (Rumbo al 14 de diciembre)
+
+Para recuperar la semana sin avances y llegar sin apuros al cierre, trabajaremos con fechas de corte estrictas (*timeboxing*):
+
+| Hito / Cadencia | Fecha / Margen | Qué hacemos y quién participa | Evidencia generada |
+| :--- | :--- | :--- | :--- |
+| **Stand-ups diarios (10 min)** | Todos los días | Todo el equipo sincroniza qué caso subió Andrés, qué midió Nahomi y qué auditó Rebeca | Jira actualizado + alertas Discord |
+| **Corte técnico (-72 horas)** | **Viernes 11 dic** | Andrés consolida las suites dinámicas finales; José valida la arquitectura agéntica con Rebeca para iniciar auditoría formal | Últimas corridas en GitHub Actions y Sheets |
+| **Congelación de pruebas (-48 horas)** | **Sábado 12 dic** | **Se detiene la creación de pruebas nuevas.** Las últimas 48 h se dedican 100% al **Análisis de Causa Raíz (RCA)**, matriz de trazabilidad Estática ↔ Dinámica y dictamen final del PACS | Informe RCA, matriz de trazabilidad y Tasa de Rechazo de IA |
+| **Transferencia entre roles (45 min)** | **Post-entrega / pre-exposición** | Cada uno explica en 8–10 minutos al resto cómo operó su parte (pruebas, métricas, auditoría IA, gestión y DevOps) para dominar el proyecto completo | Preparación individual para exposición y parcial |
 
 ---
 
-### 3.3 Para Nahomi Abella — Líder de Métricas
-- **Tu skill asignado:** `sqa-metricas-monitor` ([SKILL.md](../.agents/skills/sqa-metricas-monitor/SKILL.md))
-- **Qué tienes disponible automáticamente en tiempo real:**
-  - **En Google Sheets (`PACS-SQA-Dashboard-Metricas-KAN`):**
-    - Tus pestañas de Fase 1 (`Datos_Jira_Raw`, `Datos_Checklists_Estaticas`, `DASHBOARD_METRICAS_PACS`) permanecen intactas.
-    - La pestaña **`Datos_CI_TiempoReal`** recibe automáticamente una fila nueva (con 25 columnas) en cada corrida CI: `Timestamp_UTC`, `Run_ID`, `Commit`, `Rama`, `Autor`, `Mensaje_Commit`, `Semaforo_SQA`, `Backend_Status`, `Frontend_Status`, `Pruebas_Totales`, `Pruebas_Aprobadas`, `Pruebas_Fallidas`, `Pass_Rate_Pct`, `Unitarias_*`, `Integracion_*`, `Categoria_*`, `Completitud_Pct`, `Correccion_Pct`, `Pertinencia_Pct`, `JaCoCo_Lineas_Pct`, `JaCoCo_Ramas_Pct` y `Run_URL`.
-    - La pestaña **`MONITOR_DINAMICO_TIEMPO_REAL`** calcula automáticamente con fórmulas `INDEX`/`IFERROR` el semáforo global, cumplimiento por `@Tag` / subcaracterística ISO 25010 y cobertura JaCoCo con formato condicional. **Regla:** evita sobrescribir manualmente las columnas `A:Y` de `Datos_CI_TiempoReal`; si deseas gráficos adicionales, referencia esas celdas desde `DASHBOARD_METRICAS_PACS` o una pestaña nueva de análisis.
-  - **En el Monitor Web (`https://panzerog.github.io/Blog-Equipo-M6-PACS/`):**
-    - Consulta la tendencia gráfica de `JaCoCo Lineas (%)`, `JaCoCo Ramas (%)`, `Pass Rate (%)` y apilado por categoría a lo largo de hasta las últimas 50 corridas (`data/metrics-history.json`).
-- **Umbrales del Semáforo SQA implementados (`collect_ci_metrics.py`):**
-  - **VERDE:** Todas las pruebas pasan (`0` fallos, `0` errores, `0` omitidas), `tests_total > 0`, cobertura de líneas JaCoCo `>= 30.0%` *(piso CI; meta del equipo `>= 60%`)*, y jobs Backend + Frontend en `success`.
-  - **AMARILLO:** Pruebas aprobadas pero con casos omitidos (`skipped > 0`), cobertura de líneas `< 30.0%` o algún job en estado parcial/advertencia.
-  - **ROJO:** `tests_total == 0`, al menos 1 fallo/error de prueba o fallo/cancelación de Backend o Frontend en CI.
-- **Prompt recomendado:**
-  > *"Usa el skill `sqa-metricas-monitor`. Consulta en Jira vía MCP todas las incidencias del proyecto `KAN`, revisa el último JSON de métricas CI y genera la tabla consolidada de Proyecto (PCR), Proceso (TDT y Tasa de Rechazo IA) y Producto (Pass Rate, JaCoCo, IAFP/Adecuación Funcional) lista para Confluence y Sheets."*
+## 5. Qué Te Toca Hacer HOY — Guía Exacta por Integrante
+
+### 5.1 Andrés Cardozo — Líder Funcional / Tester (`sqa-tester-dinamico`)
+Tu trabajo es convertir los requisitos y los **8 hallazgos de código de Fase 1 (`KAN-60` a `KAN-67`)** en pruebas reales automatizadas y evaluar si los casos que propone la IA tienen sentido.
+
+1. **Abre tu chat en Antigravity con el workspace cargado y pega este prompt:**
+   > *"Usa el skill `sqa-tester-dinamico`. Consulta en Jira vía MCP los hallazgos `KAN-60` al `KAN-67`, lee las clases reales en `backend/src/main/java/com/software/spring/` y construye la Tabla de Especificaciones (Adecuación Funcional × técnicas ISO/IEC/IEEE 29119-4) para [Módulo/Historia de Usuario], junto con la Tabla de Validación de Pertinencia Humana."*
+2. **Revisa como humano antes de aceptar código (obligatorio):**
+   - No aceptes a ciegas los casos generados por la IA. Marca en la **Tabla de Validación de Pertinencia Humana** si cada caso fue `Aceptado`, `Ajustado` o `Rechazado` y explica el motivo (eso le permite a Rebeca calcular la **Tasa de Rechazo de IA**).
+3. **Respeta las 3 reglas de oro de [backend/TESTING.md](../backend/TESTING.md):**
+   - **PROHIBIDO leer, escribir o borrar archivos de `backend/data/*.json`** desde pruebas (para no dañar los datos base de *The Blog*).
+   - Usa `@ActiveProfiles("test")` o `@TempDir` en pruebas de integración (los datos de prueba van solos a `backend/target/test-data/`).
+   - Etiqueta **cada prueba nueva** con `@Tag("unitaria")`, `@Tag("integracion")` o `@Tag("categoria")` *(acompañada de `@Tag("completitud")`, `@Tag("correccion")` o `@Tag("pertinencia")` y con esa palabra en el nombre del método, por ejemplo `completitud_crearComentarioValido`, para que el tablero los cuente automáticamente)*.
+4. **Si una prueba descubre un fallo real del sistema:** No modifiques el código de *The Blog*; documenta en la prueba el comportamiento esperado vs. el fallo real y crea un ticket tipo `Error` en Jira (`KAN`, etiqueta `fase:dinamica`).
+5. **Prueba localmente y sube a GitHub:**
+   ```powershell
+   cd backend
+   .\mvnw.cmd test -Dgroups=unitaria -DfailIfNoTests=true
+   .\mvnw.cmd test -Dgroups=integracion -DfailIfNoTests=true
+   .\mvnw.cmd test -Dgroups=categoria -DfailIfNoTests=true
+   .\mvnw.cmd clean test jacoco:report
+   cd ..
+   git diff --stat -- backend/data   # Debe salir vacío
+   git add backend/src/test/
+   git commit -m "KAN-60 Agregar pruebas dinamicas para ..."
+   git push origin main
+   ```
 
 ---
 
-### 3.4 Para Gabriel López — Líder General
-- **Tu skill asignado:** `sqa-lider-general` ([SKILL.md](../.agents/skills/sqa-lider-general/SKILL.md))
-- **Monitoreo continuo de los 6 Procesos de Gestión SQA (Sección 13):**
-  1. Abre https://panzerog.github.io/Blog-Equipo-M6-PACS/ o `MONITOR_DINAMICO_TIEMPO_REAL` en Google Sheets para revisar en tiempo real la tabla de **Planificación, Ejecución, Dirección, Monitoreo, Control y Evaluación**.
-  2. Supervisa alertas en **Discord** tras cada push del equipo sin necesidad de entrar a Jenkins/Maven manualmente.
-  3. Usa Antigravity con el prompt:
-     > *"Usa el skill `sqa-lider-general`. Consulta todo el tablero `KAN` en Jira vía MCP agrupado por rol y estado, revisa la última línea base en Confluence y emite el reporte ejecutivo de cumplimiento frente a los objetivos SMART del PACS rumbo al 14 de diciembre."*
+### 5.2 Nahomi Abella — Líder de Métricas (`sqa-metricas-monitor`)
+Tu trabajo es interpretar los datos reales que llegan automáticamente a Google Sheets y al Monitor Web para sustentar las decisiones del equipo con métricas de Proyecto, Proceso y Producto.
 
-- **Acción rápida pendiente de Site Admin — Aprobar `GitHub for Atlassian` en Jira (2 minutos):**
-  Durante Fase 2 quedó registrada en Jira la app `GitHub for Atlassian` como *"Pendiente de configuración"*. Para enlazar automáticamente las ramas, commits y PRs dentro de cada ticket `KAN-XX` en el panel derecho **Desarrollo**:
-  1. Inicia sesión en Jira (`https://sqa-team-m6.atlassian.net`) con tu cuenta administradora (**Gabriel López**).
-  2. Ve a **Configuración del sitio (engranaje superior derecho) → Aplicaciones → Administrar aplicaciones** (o entra directo desde **Desarrollo → Conexiones → GitHub for Atlassian → Configurar**).
-  3. Autoriza la organización/repositorio **`PanzerOg/Blog-Equipo-M6-PACS`** cuando el conector OAuth de GitHub solicite acceso.
-  4. Al completar ese enlace, las confirmaciones que comiencen con `KAN-60`, `KAN-69`, etc. aparecerán también en la tarjeta de Desarrollo de cada ticket de Jira.
-
----
-
-## 4. Qué Hacer Si el Pipeline CI Sale en ROJO o AMARILLO
-
-1. **Abre el enlace del embed en Discord** (*"Pipeline CI The Blog — ROJO"* te lleva directo a la corrida exacta en GitHub Actions).
-2. Revisa cuál job falló:
-   - Si falló **`Backend - Unitarias, Integracion, Categorias y JaCoCo`**: abre el step rojo (`1`, `2`, `3` o `4`) o revisa la tabla del **Job Summary** / artifact `sqa-backend-reports`. Corrige el código o la prueba localmente con `.\mvnw.cmd test` y vuelve a hacer push.
-   - Si falló **`Frontend - Build Vue.js`**: entra en `frontend/` y corre `npm ci && npm run build` localmente para reproducir el error de sintaxis o dependencia.
-   - Si falló **`Publicar Monitor en Tiempo Real (Sheets + Pages)`** en el paso de Google Sheets: verifica que el secret `GSHEETS_WEBHOOK_URL` siga apuntando a la implementación `/exec` vigente en Google Apps Script y que el permiso esté en *"Cualquier usuario"*.
-3. Mientras tanto, ni `Datos_CI_TiempoReal` ni Discord dejan de reportar: el workflow usa `if: always()` para visibilizar inmediatamente cualquier caída (`ROJO`).
+1. **Qué ves en Google Sheets (`PACS-SQA-Dashboard-Metricas-KAN`):**
+   - Tus pestañas originales de Fase 1 (**`Datos_Jira_Raw`**, **`Datos_Checklists_Estaticas`**, **`DASHBOARD_METRICAS_PACS`**) siguen intactas.
+   - El sistema creó 2 pestañas nuevas automáticas:
+     - **`Datos_CI_TiempoReal`**: historial fila por fila (25 columnas: timestamp, commit, semáforo, pass rate, unitarias, integración, categorías, % de Completitud/Corrección/Pertinencia, cobertura JaCoCo de líneas y ramas, enlace a la corrida).
+     - **`MONITOR_DINAMICO_TIEMPO_REAL`**: tablero en vivo con fórmulas automáticas y la tabla de los **6 procesos de gestión SQA**.
+   - **Cuidado importante:** Nunca borres ni renombres columnas en `Datos_CI_TiempoReal`. Si quieres hacer cálculos extra, referencia sus celdas desde otra pestaña.
+2. **Verificación pre y post carga (control de calidad de datos):**
+   - Cada vez que Andrés haga un `push` (o corran un `Run workflow` en Actions), verifica que el número de pruebas en **`MONITOR_DINAMICO_TIEMPO_REAL`** coincida con el del **Monitor Web (`gh-pages`)** y con Discord. Si hay fallos, valida que se reflejen sin maquillar los datos.
+3. **Usa tu agente en Antigravity:**
+   > *"Usa el skill `sqa-metricas-monitor`. Consulta en Jira vía MCP todas las incidencias de `KAN` y lee el último JSON/reporte de Surefire y JaCoCo del repositorio para generar el cuadro consolidado de métricas (Proyecto PCR, Proceso TDT y Producto ISO 25010) con umbrales y recomendaciones."*
 
 ---
 
-## 5. Preguntas Frecuentes (FAQ)
+### 5.3 Rebeca López — Escriba y Auditora (`sqa-escriba-auditor`)
+Tu trabajo es auditar todo lo que generemos (documentos, salidas de IA y evidencias), verificar que no existan inventos (*alucinaciones*) ni citas inválidas a normas, y entregar la **Tasa de Rechazo de IA**.
 
-- **¿Por qué no debo tocar `backend/data/*.json`?**
-  Porque es la base de datos JSON de la aplicación *The Blog*. Todas las pruebas automatizadas deben correr contra `@ActiveProfiles("test")` (`backend/target/test-data/`) o `@TempDir`.
-- **¿Por qué si corro tests locales me funciona y en otros repositorios Mockito se queda colgado?**
-  En `backend/pom.xml` el DevOp ya dejó configurado `byte-buddy-agent` como `-javaagent` estático y `useModulePath=false`, evitando el bloqueo de auto-adjuntado en Windows/JDK recientes. Si ejecutas pruebas desde IntelliJ/VS Code/Antigravity con Maven (`.\mvnw.cmd test`), funcionarán sin cuelgues.
-- **¿Puedo cambiar un nombre de columna en `Datos_CI_TiempoReal`?**
-  No directamente en la hoja, porque el orden posicional de las 25 columnas está acoplado a `CI_HEADERS` en [SqaRealtimeWebhook.gs](../monitor/google-apps-script/SqaRealtimeWebhook.gs) y a las fórmulas de `MONITOR_DINAMICO_TIEMPO_REAL`. Si necesitas nuevas columnas o métricas, pídelo al DevOp para actualizarlo de forma sincronizada.
-- **¿Dónde reviso las reglas completas antes de generar pruebas con IA?**
-  Lee [AGENTS.md](../AGENTS.md) y [backend/TESTING.md](../backend/TESTING.md).
+1. **Dónde ya tienes listas nuestras entregas técnicas:**
+   - **Confluence `05.1`** (*Arquitectura UML*): https://sqa-team-m6.atlassian.net/wiki/x/AgA-AQ
+   - **Confluence `05.2`** (*Autoevaluación ISO 25010 e ISO 25059*): https://sqa-team-m6.atlassian.net/wiki/x/AYA-AQ
+   - **Evidencias DevOp en Google Docs:** link compartido por José.
+2. **Dónde descargar evidencias inmutables de ejecución:**
+   - Entra a **GitHub → Actions → última corrida en verde → sección Artifacts** (abajo) y descarga **`sqa-backend-reports`** (contiene los XML de Surefire y el reporte HTML interactivo `jacoco/index.html`) y **`sqa-final-metrics`**.
+3. **Auditoría de IA y cálculo de Tasa de Rechazo:**
+   - Recoge con Andrés las tablas de *Validación de Pertinencia Humana* y lleva una bitácora corta de casos rechazados o corregidos a la IA (`Tasa de Rechazo IA % = (Rechazados / Total evaluado) * 100`).
+4. **Usa tu agente en Antigravity:**
+   > *"Usa el skill `sqa-escriba-auditor`. Audita las páginas de Confluence (`6717610`, `20905986`, `20938753`, `6914049`), los tickets de `KAN` y las salidas recientes del Tester; verifica los 4 controles anti-alucinación, metadatos ISO 15289 y calcula la matriz de Tasa de Rechazo de IA."*
 
 ---
 
-## 6. Hoja de Referencia Rápida de Comandos (PowerShell)
+### 5.4 Gabriel López — Líder General (`sqa-lider-general`)
+Tu trabajo es gobernar el cronograma (*timeboxing*), vigilar en vivo los 6 procesos SQA, destrabar cualquier cuello de botella entre roles y dirigir el Análisis de Causa Raíz final.
 
-```powershell
-# 1. Actualizar repositorio antes de trabajar
-git pull origin main
+1. **Monitoreo diario en 30 segundos:**
+   - Mira el canal de **Discord** después de cada push, o abre `https://panzerog.github.io/Blog-Equipo-M6-PACS/` para ver el estado en vivo de **Planificación, Ejecución, Dirección, Monitoreo, Control y Evaluación**.
+2. **Acción rápida que solo tú puedes aprobar como Site Admin en Jira (2 minutos):**
+   - La app **`GitHub for Atlassian`** quedó marcada en Jira como *"Pendiente de configuración"*. Para activarla:
+     1. Entra a `https://sqa-team-m6.atlassian.net` → **Configuración (engranaje) → Aplicaciones → Administrar aplicaciones** *(o desde el menú **Desarrollo → Conexiones → GitHub for Atlassian → Configurar**)*.
+     2. Autoriza la conexión al repositorio **`PanzerOg/Blog-Equipo-M6-PACS`**.
+     3. Con eso, los commits con `KAN-60`, `KAN-69`, etc., aparecerán enlazados automáticamente dentro del panel derecho **Desarrollo** de cada ticket.
+3. **Usa tu agente en Antigravity para tu seguimiento ejecutivo:**
+   > *"Usa el skill `sqa-lider-general`. Consulta todo el tablero `KAN` en Jira vía MCP agrupado por rol y estado y genera el reporte ejecutivo de cumplimiento frente a los objetivos SMART del PACS (`PCR >= 80%`, `ICR >= 85%`, `DDA <= 15%`) y plan de corte a 48 horas."*
 
-# 2. Validar pruebas backend por categoría (desde backend/)
-Set-Location backend
-.\mvnw.cmd test -Dgroups=unitaria -DfailIfNoTests=true
-.\mvnw.cmd test -Dgroups=integracion -DfailIfNoTests=true
-.\mvnw.cmd test -Dgroups=categoria -DfailIfNoTests=true
-.\mvnw.cmd clean test jacoco:report
-Set-Location ..
+---
 
-# 3. Verificar que NO se alteró backend/data/*.json
-git diff --stat -- backend/data
+## 6. Cómo Leer el Semáforo SQA y Qué Hacer Si Algo Falla
 
-# 4. Validar build del frontend Vue (desde frontend/)
-Set-Location frontend
-npm run build
-Set-Location ..
+### Significado del Semáforo (`quality_gate`)
+- **VERDE:** Todas las pruebas ejecutadas aprobaron (`0` fallos, `0` errores, `0` omitidas), la cobertura de líneas JaCoCo cumple el piso mínimo técnico (`>= 30%`; meta del equipo `>= 60%`) y el frontend compiló bien.
+- **AMARILLO:** No hay pruebas fallidas, pero hay casos omitidos (`skipped > 0`), la cobertura cayó por debajo de `30%`, o algún job cerró con advertencia parcial.
+- **ROJO:** Falló al menos una prueba (`failures + errors > 0`), no se ejecutaron pruebas (`tests_total == 0`) o falló la compilación backend/frontend en CI.
 
-# 5. Subir cambios con trazabilidad Jira (KAN-XX)
-git status -s
-git add .
-git commit -m "KAN-XX Descripcion clara del cambio"
-git push origin main
-```
+### Solución Rápida de Problemas Comunes (FAQ)
+1. **El robot de GitHub Actions salió en ROJO:**
+   Haz clic en el enlace azul del mensaje de **SQA CI/CD Bot** en Discord. Te lleva directo al paso que falló (`1. Unitarias`, `2. Integracion`, `3. Categorias`, `4. JaCoCo` o `Frontend Build`). También puedes revisar la pestaña **Summary** de esa corrida para ver exactamente qué test falló.
+2. **Cómo demostrar pruebas de Confirmación vs. Regresión sin cambiar código:**
+   - **Confirmación (re-testing puntual):** `.\mvnw.cmd test -Dgroups=correccion` o `.\mvnw.cmd test -Dtest=NombreDeTuTest`
+   - **Regresión completa repetible:** Entra a **GitHub → Actions → `SQA CI - Pruebas Dinamicas y Calidad` → `Run workflow`** y dispara toda la suite en vivo las veces que quieras.
+3. **El agente dice que Atlassian MCP falló con `refresh_token is invalid`:**
+   Es normal cuando pasan varios días sin usarlo. En Antigravity abre **MCP Servers → `atlassian` → Sign out / Authenticate**, vuelve a iniciar sesión y confirma `26 tools enabled`.
+4. **Uso Mac o Linux, no Windows:**
+   En todos los comandos dentro de `backend/`, sustituye `.\mvnw.cmd` por `./mvnw`. Todo lo demás funciona igual.
