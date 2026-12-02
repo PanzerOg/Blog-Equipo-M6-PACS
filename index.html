@@ -339,6 +339,14 @@
 
     <section class="card" style="margin-bottom: 20px;">
       <div class="section-title">
+        <span>Resumen de Metricas PACS — Valor Actual vs. Meta (%)</span>
+        <span class="section-subtitle">Consolidado en vivo: CI/CD + Jira KAN + Auditoria IA</span>
+      </div>
+      <div class="chart-box"><canvas id="pacsChart"></canvas></div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <div class="section-title">
         <span>Gobernanza SQA — 6 Procesos de Gestion (Seccion 13 del Proyecto)</span>
         <span class="section-subtitle">Sincronizacion continua del ecosistema por rol</span>
       </div>
@@ -454,6 +462,20 @@
 
     let coverageChartInstance = null;
     let categoryChartInstance = null;
+    let pacsChartInstance = null;
+
+    const pacsChartState = {
+      passRate: 0,
+      lineCov: 0,
+      branchCov: 0,
+      pcr: 0,
+      iaRechazo: 0
+    };
+
+    function parsePct(val) {
+      const n = parseFloat(String(val ?? "").replace("%", "").replace(",", ".").trim());
+      return Number.isNaN(n) ? 0 : n;
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -580,6 +602,63 @@
       });
     }
 
+    function renderPacsChart() {
+      if (typeof window.Chart !== "function") return;
+      const pacsCtx = document.getElementById("pacsChart");
+      if (!pacsCtx) return;
+      if (pacsChartInstance) pacsChartInstance.destroy();
+
+      pacsChartInstance = new Chart(pacsCtx, {
+        type: "bar",
+        data: {
+          labels: [
+            "ICR CI (Pass Rate)",
+            "Cobertura Lineas",
+            "Cobertura Ramas",
+            "Cumplimiento Cronograma (PCR)",
+            "Tasa Rechazo IA"
+          ],
+          datasets: [
+            {
+              label: "Valor Actual (%)",
+              data: [
+                pacsChartState.passRate,
+                pacsChartState.lineCov,
+                pacsChartState.branchCov,
+                pacsChartState.pcr,
+                pacsChartState.iaRechazo
+              ],
+              backgroundColor: [
+                "rgba(34, 197, 94, 0.8)",
+                "rgba(56, 189, 248, 0.8)",
+                "rgba(167, 139, 250, 0.8)",
+                "rgba(234, 179, 8, 0.8)",
+                "rgba(239, 68, 68, 0.8)"
+              ],
+              borderRadius: 6
+            },
+            {
+              label: "Meta PACS (%)",
+              data: [85, 60, 30, 80, 20],
+              backgroundColor: "rgba(148, 163, 184, 0.25)",
+              borderColor: "#94a3b8",
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: "#94a3b8", callback: v => `${v}%` }, grid: { color: "rgba(51,65,85,0.45)" } },
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.25)" } }
+          },
+          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+        }
+      });
+    }
+
     function renderDashboard(history, sourceLabel) {
       const runs = Array.isArray(history.runs) && history.runs.length > 0 ? history.runs : SEED_HISTORY.runs;
       const latest = runs[runs.length - 1];
@@ -624,6 +703,10 @@
       const totalTimeSec = (latest.suites || []).reduce((acc, s) => acc + Number(s.time_sec || 0), 0);
       document.getElementById("kpiLeadTime").textContent = `${totalTimeSec.toFixed(1)} s`;
 
+      pacsChartState.passRate = Number(latest.pass_rate_pct || 0);
+      pacsChartState.lineCov = Number(latest.line_coverage_pct || 0);
+      pacsChartState.branchCov = Number(latest.branch_coverage_pct || 0);
+
       const iso = latest.iso_25010_adecuacion_funcional || {};
       renderIsoCard("completitud", "isoCompletitudVal", "isoCompletitudBar", iso);
       renderIsoCard("correccion", "isoCorreccionVal", "isoCorreccionBar", iso);
@@ -661,6 +744,7 @@
       }).join("");
 
       renderCharts(runs);
+      renderPacsChart();
     }
 
     const SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREOwf__FatPDXslyjLprCCDXLyOfAjOXyvuZMRSPBD2SjzCCG4_PCCkeZdRJr5gh7D5FVx8n5SL1_U/pub?gid=521629429&single=true&output=csv";
@@ -698,13 +782,16 @@
           if (label.includes("pcr")) {
             document.getElementById("kpiPcr").textContent = val || "--%";
             if (estado) document.getElementById("kpiPcrEstado").textContent = `Estado: ${estado}`;
+            pacsChartState.pcr = parsePct(val);
           } else if (label.includes("slippage")) {
             document.getElementById("kpiSlippage").textContent = val ? `${val} d` : "-- d";
             if (estado) document.getElementById("kpiSlippageEstado").textContent = `Estado: ${estado}`;
           } else if (label.includes("rechazo")) {
             document.getElementById("kpiIaRechazo").textContent = val || "--%";
+            pacsChartState.iaRechazo = parsePct(val);
           }
         }
+        renderPacsChart();
       } catch (_err) {
         console.warn("No se pudo cargar CSV de Google Sheets");
       }

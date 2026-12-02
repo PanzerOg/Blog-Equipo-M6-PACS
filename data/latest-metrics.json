@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "timestamp_utc": "2026-12-02T21:12:53.482830+00:00",
+  "timestamp_utc": "2026-12-02T21:46:35.926773+00:00",
   "repository": "PanzerOg/Blog-Equipo-M6-PACS",
   "branch": "main",
-  "commit_sha": "c5e3be144d6589212bf2d02dd4466d6efcca1961",
-  "commit_short": "c5e3be1",
+  "commit_sha": "78f43d4c328577c24f566e486b7c7346412fc990",
+  "commit_short": "78f43d4",
   "commit_message": "Update index.html",
   "actor": "noashigod",
-  "run_id": "46971746229",
-  "run_number": 7,
-  "run_url": "https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions/runs/46971746229",
+  "run_id": "46977842989",
+  "run_number": 8,
+  "run_url": "https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions/runs/46977842989",
   "tests_total": 9,
   "tests_passed": 9,
   "tests_failures": 0,
@@ -110,7 +110,7 @@
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "time_sec": 1.281
+      "time_sec": 1.241
     },
     {
       "suite": "com.software.spring.integration.AnuncioFlowIntegrationTest",
@@ -119,7 +119,7 @@
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "time_sec": 3.588
+      "time_sec": 3.486
     },
     {
       "suite": "com.software.spring.service.ComentarioServiceUnitTest",
@@ -128,7 +128,7 @@
       "failures": 0,
       "errors": 0,
       "skipped": 0,
-      "time_sec": 0.073
+      "time_sec": 0.12
     }
   ],
   "backend_status": "success",
