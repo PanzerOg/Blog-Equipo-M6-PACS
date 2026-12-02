@@ -339,10 +339,10 @@
 
     <section class="card" style="margin-bottom: 20px;">
       <div class="section-title">
-        <span>Resumen de Metricas PACS — Valor Actual vs. Meta (%)</span>
-        <span class="section-subtitle">Consolidado en vivo: CI/CD + Jira KAN + Auditoria IA</span>
+        <span>Panel de Control Estadistico — The Blog (Fase 2)</span>
+        <span class="section-subtitle">Porcentaje de cumplimiento de metricas PACS vs. metricas de riesgo</span>
       </div>
-      <div class="chart-box"><canvas id="pacsChart"></canvas></div>
+      <div class="chart-box" style="height: 230px;"><canvas id="pacsChart"></canvas></div>
     </section>
 
     <section class="card" style="margin-bottom: 20px;">
@@ -465,9 +465,8 @@
     let pacsChartInstance = null;
 
     const pacsChartState = {
-      passRate: 0,
       lineCov: 0,
-      branchCov: 0,
+      apiSuccess: 0,
       pcr: 0,
       iaRechazo: 0
     };
@@ -602,59 +601,84 @@
       });
     }
 
+    const barValueLabelsPlugin = {
+      id: "barValueLabels",
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const dataset = chart.data.datasets[0];
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textBaseline = "middle";
+        meta.data.forEach((bar, i) => {
+          const val = Number(dataset.data[i] || 0);
+          ctx.fillStyle = dataset.backgroundColor[i] || "#e2e8f0";
+          ctx.fillText(`${val.toFixed(1)}%`, bar.x + 8, bar.y);
+        });
+        ctx.restore();
+      }
+    };
+
     function renderPacsChart() {
       if (typeof window.Chart !== "function") return;
       const pacsCtx = document.getElementById("pacsChart");
       if (!pacsCtx) return;
       if (pacsChartInstance) pacsChartInstance.destroy();
 
+      const values = [
+        pacsChartState.apiSuccess,
+        pacsChartState.lineCov,
+        pacsChartState.pcr,
+        pacsChartState.iaRechazo
+      ];
+
+      const colors = [
+        values[0] >= 75 ? "#38bdf8" : "#f97316",
+        values[1] >= 20 ? "#38bdf8" : "#f97316",
+        values[2] >= 80 ? "#38bdf8" : "#f97316",
+        values[3] <= 20 ? "#38bdf8" : "#f97316"
+      ];
+
       pacsChartInstance = new Chart(pacsCtx, {
         type: "bar",
+        plugins: [barValueLabelsPlugin],
         data: {
           labels: [
-            "ICR CI (Pass Rate)",
-            "Cobertura Lineas",
-            "Cobertura Ramas",
+            "Exito Contratos de API",
+            "Cobertura Codigo Funcional",
             "Cumplimiento Cronograma (PCR)",
-            "Tasa Rechazo IA"
+            "Tasa de Rechazo de IA"
           ],
           datasets: [
             {
-              label: "Valor Actual (%)",
-              data: [
-                pacsChartState.passRate,
-                pacsChartState.lineCov,
-                pacsChartState.branchCov,
-                pacsChartState.pcr,
-                pacsChartState.iaRechazo
-              ],
-              backgroundColor: [
-                "rgba(34, 197, 94, 0.8)",
-                "rgba(56, 189, 248, 0.8)",
-                "rgba(167, 139, 250, 0.8)",
-                "rgba(234, 179, 8, 0.8)",
-                "rgba(239, 68, 68, 0.8)"
-              ],
-              borderRadius: 6
-            },
-            {
-              label: "Meta PACS (%)",
-              data: [85, 60, 30, 80, 20],
-              backgroundColor: "rgba(148, 163, 184, 0.25)",
-              borderColor: "#94a3b8",
-              borderWidth: 1,
-              borderRadius: 6
+              label: "Porcentaje actual",
+              data: values,
+              backgroundColor: colors,
+              borderRadius: 6,
+              barThickness: 22
             }
           ]
         },
         options: {
+          indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: { right: 55 } },
           scales: {
-            y: { min: 0, max: 100, ticks: { color: "#94a3b8", callback: v => `${v}%` }, grid: { color: "rgba(51,65,85,0.45)" } },
-            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.25)" } }
+            x: {
+              min: 0,
+              max: 100,
+              ticks: { color: "#94a3b8", stepSize: 20, callback: v => `${v}%` },
+              grid: { color: "rgba(51,65,85,0.45)" }
+            },
+            y: {
+              ticks: { color: "#f1f5f9", font: { weight: "600" } },
+              grid: { display: false }
+            }
           },
-          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+          plugins: {
+            legend: { display: false }
+          }
         }
       });
     }
@@ -703,9 +727,10 @@
       const totalTimeSec = (latest.suites || []).reduce((acc, s) => acc + Number(s.time_sec || 0), 0);
       document.getElementById("kpiLeadTime").textContent = `${totalTimeSec.toFixed(1)} s`;
 
-      pacsChartState.passRate = Number(latest.pass_rate_pct || 0);
       pacsChartState.lineCov = Number(latest.line_coverage_pct || 0);
-      pacsChartState.branchCov = Number(latest.branch_coverage_pct || 0);
+      const intTotal = Number(cat.integracion?.total || 0);
+      const intPassed = Number(cat.integracion?.passed || 0);
+      pacsChartState.apiSuccess = intTotal > 0 ? (intPassed / intTotal) * 100 : 0;
 
       const iso = latest.iso_25010_adecuacion_funcional || {};
       renderIsoCard("completitud", "isoCompletitudVal", "isoCompletitudBar", iso);
