@@ -261,6 +261,40 @@
 
     <section class="card" style="margin-bottom: 20px;">
       <div class="section-title">
+        <span>Metricas de Gobernanza PACS — Fase 2</span>
+        <span class="section-subtitle">Jira KAN · Auditoria IA · Eficiencia CI</span>
+      </div>
+      <div class="grid-kpis" style="margin-bottom: 0;">
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Densidad Defectos Unitarios</div>
+          <div class="kpi-value" id="kpiUnitDensity">--</div>
+          <div class="kpi-sub">Defectos JUnit / Clases probadas</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Tiempo de Ciclo (Lead Time)</div>
+          <div class="kpi-value" id="kpiLeadTime">-- s</div>
+          <div class="kpi-sub">Meta PACS: &lt; 180 s</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">% Cumplimiento Cronograma (PCR)</div>
+          <div class="kpi-value" id="kpiPcr">--%</div>
+          <div class="kpi-sub" id="kpiPcrEstado">Meta PACS: &gt;= 80%</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Desviacion Hito (Slippage)</div>
+          <div class="kpi-value" id="kpiSlippage">-- d</div>
+          <div class="kpi-sub" id="kpiSlippageEstado">Meta PACS: &lt;= 0 dias</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Tasa de Rechazo de IA</div>
+          <div class="kpi-value" id="kpiIaRechazo">--%</div>
+          <div class="kpi-sub">Auditoria ISO/IEC 25059</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <div class="section-title">
         <span>Cobertura ISO/IEC 25010 — Caracteristica: Adecuacion Funcional</span>
         <span class="section-subtitle">Desglose por @Tag en AdecuacionFuncionalCategoriaTest</span>
       </div>
@@ -582,6 +616,14 @@
       document.getElementById("kpiUpdated").textContent = fmtUtc(latest.timestamp_utc);
       document.getElementById("kpiTotalRuns").textContent = `Corridas registradas: ${runs.length}`;
 
+      const unitSuites = (latest.suites || []).filter(s => String(s.suite || "").toLowerCase().includes("unit"));
+      const unitDefects = Number(cat.unitaria?.failures || 0) + Number(cat.unitaria?.errors || 0);
+      const unitClasses = Math.max(unitSuites.length, 1);
+      document.getElementById("kpiUnitDensity").textContent = (unitDefects / unitClasses).toFixed(2);
+
+      const totalTimeSec = (latest.suites || []).reduce((acc, s) => acc + Number(s.time_sec || 0), 0);
+      document.getElementById("kpiLeadTime").textContent = `${totalTimeSec.toFixed(1)} s`;
+
       const iso = latest.iso_25010_adecuacion_funcional || {};
       renderIsoCard("completitud", "isoCompletitudVal", "isoCompletitudBar", iso);
       renderIsoCard("correccion", "isoCorreccionVal", "isoCorreccionBar", iso);
@@ -621,6 +663,53 @@
       renderCharts(runs);
     }
 
+    const SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREOwf__FatPDXslyjLprCCDXLyOfAjOXyvuZMRSPBD2SjzCCG4_PCCkeZdRJr5gh7D5FVx8n5SL1_U/pub?gid=521629429&single=true&output=csv";
+
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          cols.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    async function loadSheetsMetrics() {
+      try {
+        const res = await fetch(`${SHEETS_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const text = await res.text();
+        const rows = text.split(/\r?\n/).map(parseCsvLine);
+
+        for (const cols of rows) {
+          const label = (cols[0] || "").toLowerCase();
+          const val = (cols[1] || "").trim();
+          const estado = (cols[3] || "").trim();
+
+          if (label.includes("pcr")) {
+            document.getElementById("kpiPcr").textContent = val || "--%";
+            if (estado) document.getElementById("kpiPcrEstado").textContent = `Estado: ${estado}`;
+          } else if (label.includes("slippage")) {
+            document.getElementById("kpiSlippage").textContent = val ? `${val} d` : "-- d";
+            if (estado) document.getElementById("kpiSlippageEstado").textContent = `Estado: ${estado}`;
+          } else if (label.includes("rechazo")) {
+            document.getElementById("kpiIaRechazo").textContent = val || "--%";
+          }
+        }
+      } catch (_err) {
+        console.warn("No se pudo cargar CSV de Google Sheets");
+      }
+    }
+
     async function loadDashboard(manual = false) {
       try {
         const res = await fetch(`./data/metrics-history.json?t=${Date.now()}`, { cache: "no-store" });
@@ -630,6 +719,7 @@
       } catch (_err) {
         renderDashboard(SEED_HISTORY, "Modo offline / Seed local");
       }
+      loadSheetsMetrics();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
