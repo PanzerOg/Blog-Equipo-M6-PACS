@@ -680,3 +680,376 @@
               fill: false
             },
             {
+              label: "Pass Rate (%)",
+              data: runs.map(r => r.pass_rate_pct ?? 0),
+              borderColor: "#22c55e",
+              borderDash: [5, 5],
+              tension: 0.2,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 100, ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.45)" } },
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.25)" } }
+          },
+          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+        }
+      });
+
+      const catCtx = document.getElementById("categoryChart");
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(catCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Unitarias", data: runs.map(r => r.by_category?.unitaria?.passed ?? 0), backgroundColor: "#38bdf8" },
+            { label: "Integracion", data: runs.map(r => r.by_category?.integracion?.passed ?? 0), backgroundColor: "#a78bfa" },
+            { label: "Categorias ISO 25010", data: runs.map(r => r.by_category?.categoria?.passed ?? 0), backgroundColor: "#22c55e" }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.25)" } },
+            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, color: "#94a3b8" }, grid: { color: "rgba(51,65,85,0.45)" } }
+          },
+          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+        }
+      });
+    }
+
+    const barValueLabelsPlugin = {
+      id: "barValueLabels",
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const dataset = chart.data.datasets[0];
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textBaseline = "middle";
+        meta.data.forEach((bar, i) => {
+          const val = Number(dataset.data[i] || 0);
+          ctx.fillStyle = dataset.backgroundColor[i] || "#e2e8f0";
+          ctx.fillText(`${val.toFixed(1)}%`, bar.x + 8, bar.y);
+        });
+        ctx.restore();
+      }
+    };
+
+    function renderPacsChart() {
+      if (typeof window.Chart !== "function") return;
+      const pacsCtx = document.getElementById("pacsChart");
+      if (!pacsCtx) return;
+      if (pacsChartInstance) pacsChartInstance.destroy();
+
+      const values = [
+        pacsChartState.apiSuccess,
+        pacsChartState.lineCov,
+        pacsChartState.pcr,
+        pacsChartState.iaRechazo
+      ];
+
+      const colors = [
+        values[0] >= 75 ? "#38bdf8" : "#f97316",
+        values[1] >= 20 ? "#38bdf8" : "#f97316",
+        values[2] >= 80 ? "#38bdf8" : "#f97316",
+        values[3] <= 20 ? "#38bdf8" : "#f97316"
+      ];
+
+      pacsChartInstance = new Chart(pacsCtx, {
+        type: "bar",
+        plugins: [barValueLabelsPlugin],
+        data: {
+          labels: [
+            "Exito Contratos de API",
+            "Cobertura Codigo Funcional",
+            "Cumplimiento Cronograma (PCR)",
+            "Tasa de Rechazo de IA"
+          ],
+          datasets: [
+            {
+              label: "Porcentaje actual",
+              data: values,
+              backgroundColor: colors,
+              borderRadius: 6,
+              barThickness: 22
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 55 } },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              ticks: { color: "#94a3b8", stepSize: 20, callback: v => `${v}%` },
+              grid: { color: "rgba(51,65,85,0.45)" }
+            },
+            y: {
+              ticks: { color: "#f1f5f9", font: { weight: "600" } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    function renderDashboard(history, sourceLabel) {
+      const runs = Array.isArray(history.runs) && history.runs.length > 0 ? history.runs : SEED_HISTORY.runs;
+      const latest = runs[runs.length - 1];
+      const gate = latest.quality_gate || "AMARILLO";
+
+      const sourceEl = document.getElementById("sourceBadge");
+      sourceEl.textContent = sourceLabel;
+
+      const gateEl = document.getElementById("gateBadge");
+      gateEl.className = `badge gate-${gate}`;
+      gateEl.innerHTML = `<span class="dot"></span><span>SEMAFORO: ${escapeHtml(gate)}</span>`;
+
+      document.getElementById("kpiPassRate").textContent = fmtNum(latest.pass_rate_pct, "%");
+      document.getElementById("kpiPassDetail").textContent = `${latest.tests_passed ?? 0} aprobadas de ${latest.tests_total ?? 0} · Meta >= 85%`;
+
+      const failed = Number(latest.tests_failures || 0) + Number(latest.tests_errors || 0);
+      document.getElementById("kpiTests").textContent = `${latest.tests_total ?? 0} / ${failed}`;
+      const cat = latest.by_category || {};
+      document.getElementById("kpiCatSummary").textContent =
+        `Unit ${cat.unitaria?.passed ?? 0}/${cat.unitaria?.total ?? 0} | ` +
+        `Int ${cat.integracion?.passed ?? 0}/${cat.integracion?.total ?? 0} | ` +
+        `Cat ${cat.categoria?.passed ?? 0}/${cat.categoria?.total ?? 0}`;
+
+      document.getElementById("kpiLineCov").textContent = fmtNum(latest.line_coverage_pct, "%");
+      document.getElementById("kpiBranchCov").textContent = fmtNum(latest.branch_coverage_pct, "%");
+      document.getElementById("kpiInstrClass").textContent =
+        `Instr ${fmtNum(latest.instruction_coverage_pct, "%")} · Clases ${fmtNum(latest.class_coverage_pct, "%")}`;
+
+      document.getElementById("kpiPcrJira").textContent =
+        latest.jira_pcr_pct !== null && latest.jira_pcr_pct !== undefined ? fmtNum(latest.jira_pcr_pct, "%") : "Pend. sync";
+      document.getElementById("kpiJiraDetail").textContent =
+        `Slippage prom: ${latest.jira_avg_slippage_days !== null && latest.jira_avg_slippage_days !== undefined ? fmtNum(latest.jira_avg_slippage_days, " d") : "N/D"} · Defectos abiertos: ${latest.jira_defects_open_count ?? "--"}`;
+
+      if (latest.jira_pcr_pct !== null && latest.jira_pcr_pct !== undefined) {
+        const pcrVal = Number(latest.jira_pcr_pct);
+        document.getElementById("kpiPcr").textContent = fmtNum(pcrVal, "%");
+        document.getElementById("kpiPcrEstado").textContent = pcrVal >= 80 ? "Conforme (Meta >= 80%)" : "En progreso (Meta >= 80%)";
+        pacsChartState.pcr = pcrVal;
+      }
+
+      if (latest.jira_avg_slippage_days !== null && latest.jira_avg_slippage_days !== undefined) {
+        const slipVal = Number(latest.jira_avg_slippage_days);
+        document.getElementById("kpiSlippage").textContent = fmtNum(slipVal, " d");
+        document.getElementById("kpiSlippageEstado").textContent = slipVal <= 0 ? "Conforme (Meta <= 0 dias)" : "Con desviacion (Meta <= 0 dias)";
+      }
+
+      const leadTxt = latest.lead_time_sec !== null && latest.lead_time_sec !== undefined ? ` · ${latest.lead_time_sec}s` : "";
+      document.getElementById("kpiCiJobs").textContent =
+        `Back: ${latest.backend_status || "--"} · Front: ${latest.frontend_status || "--"}${leadTxt}`;
+      document.getElementById("kpiLastCommit").textContent =
+        `${latest.commit_short || "--"} (${latest.branch || "main"}) por ${latest.actor || "--"}`;
+
+      document.getElementById("kpiUpdated").textContent = fmtUtc(latest.timestamp_utc);
+      document.getElementById("kpiTotalRuns").textContent = `Corridas registradas: ${runs.length}`;
+
+      const unitSuites = (latest.suites || []).filter(s => String(s.suite || "").toLowerCase().includes("unit"));
+      const unitDefects = Number(cat.unitaria?.failures || 0) + Number(cat.unitaria?.errors || 0);
+      const unitClasses = Math.max(unitSuites.length, 1);
+      document.getElementById("kpiUnitDensity").textContent = (unitDefects / unitClasses).toFixed(2);
+
+      const totalTimeSec = (latest.suites || []).reduce((acc, s) => acc + Number(s.time_sec || 0), 0);
+      document.getElementById("kpiLeadTime").textContent = `${totalTimeSec.toFixed(1)} s`;
+
+      pacsChartState.lineCov = Number(latest.line_coverage_pct || 0);
+      const intTotal = Number(cat.integracion?.total || 0);
+      const intPassed = Number(cat.integracion?.passed || 0);
+      pacsChartState.apiSuccess = intTotal > 0 ? (intPassed / intTotal) * 100 : 0;
+
+      const iso = latest.iso_25010_adecuacion_funcional || {};
+      renderIsoCard("completitud", "isoCompletitudVal", "isoCompletitudBar", iso);
+      renderIsoCard("correccion", "isoCorreccionVal", "isoCorreccionBar", iso);
+      renderIsoCard("pertinencia", "isoPertinenciaVal", "isoPertinenciaBar", iso);
+
+      renderProcesses(latest);
+
+      const suites = Array.isArray(latest.suites) ? latest.suites : [];
+      document.getElementById("suitesBody").innerHTML = suites.length
+        ? suites.map(s => `
+            <tr>
+              <td><code>${escapeHtml(String(s.suite || "").split(".").slice(-2).join("."))}</code></td>
+              <td>${Number(s.tests || 0)}</td>
+              <td>${Number(s.failures || 0) + Number(s.errors || 0)}</td>
+              <td>${fmtNum(s.time_sec, " s")}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" style="color:var(--muted)">Sin detalle de suites en esta corrida.</td></tr>`;
+
+      const recent = runs.slice(-15).reverse();
+      document.getElementById("historyBody").innerHTML = recent.map(r => {
+        const g = r.quality_gate || "AMARILLO";
+        const link = r.run_url
+          ? `<a class="inline-link" href="${escapeHtml(r.run_url)}" target="_blank" rel="noopener"><code>${escapeHtml(r.commit_short || "run")}</code></a>`
+          : `<code>${escapeHtml(r.commit_short || "run")}</code>`;
+        return `
+          <tr>
+            <td>${link}</td>
+            <td>${escapeHtml(r.branch || "main")} · ${escapeHtml(r.actor || "--")}</td>
+            <td><span class="badge gate-${escapeHtml(g)}">${escapeHtml(g)}</span></td>
+            <td>${r.tests_passed ?? 0}/${r.tests_total ?? 0}</td>
+            <td>${fmtNum(r.line_coverage_pct, "%")} / ${fmtNum(r.branch_coverage_pct, "%")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      renderCharts(runs);
+      renderPacsChart();
+    }
+
+    const SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREOwf__FatPDXslyjLprCCDXLyOfAjOXyvuZMRSPBD2SjzCCG4_PCCkeZdRJr5gh7D5FVx8n5SL1_U/pub?gid=521629429&single=true&output=csv";
+
+    function parseCsvLine(line) {
+      const cols = [];
+      let cur = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          cols.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur.trim());
+      return cols;
+    }
+
+    async function loadSheetsMetrics() {
+      try {
+        const res = await fetch(`${SHEETS_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const text = await res.text();
+        const rows = text.split(/\r?\n/).map(parseCsvLine);
+
+        for (const cols of rows) {
+          const label = (cols[0] || "").toLowerCase();
+          const val = (cols[1] || "").trim();
+          const estado = (cols[3] || "").trim();
+
+          if (label.includes("pcr")) {
+            document.getElementById("kpiPcr").textContent = val || "--%";
+            if (estado) document.getElementById("kpiPcrEstado").textContent = `Estado: ${estado}`;
+            pacsChartState.pcr = parsePct(val);
+          } else if (label.includes("slippage")) {
+            document.getElementById("kpiSlippage").textContent = val ? `${val} d` : "-- d";
+            if (estado) document.getElementById("kpiSlippageEstado").textContent = `Estado: ${estado}`;
+          } else if (label.includes("rechazo")) {
+            document.getElementById("kpiIaRechazo").textContent = val || "--%";
+            pacsChartState.iaRechazo = parsePct(val);
+          }
+        }
+        renderPacsChart();
+      } catch (_err) {
+        console.warn("No se pudo cargar CSV de Google Sheets");
+      }
+    }
+
+    async function fetchSupabase(cfg, path) {
+      const headers = {
+        apikey: cfg.supabase_anon_key,
+        Accept: "application/json"
+      };
+      if (typeof cfg.supabase_anon_key === "string" && cfg.supabase_anon_key.split(".").length === 3) {
+        headers.Authorization = `Bearer ${cfg.supabase_anon_key}`;
+      }
+      const res = await fetch(`${cfg.supabase_url}/rest/v1/${path}`, {
+        headers,
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadDashboard(manual = false) {
+      try {
+        const cfgRes = await fetch(`./data/db-config.json?t=${Date.now()}`, { cache: "no-store" });
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg && cfg.supabase_url && cfg.supabase_anon_key) {
+            const [monitorRows, failureRows, defectRows, snapRows] = await Promise.all([
+              fetchSupabase(cfg, "v_monitor_tiempo_real?order=timestamp_utc.asc&limit=50"),
+              fetchSupabase(cfg, "v_trazabilidad_fallas_defectos?order=detected_at.desc&limit=30"),
+              fetchSupabase(cfg, "jira_issues?is_defect=eq.true&order=issue_key.asc&limit=50"),
+              fetchSupabase(cfg, "quality_governance_snapshots?order=captured_at.desc&limit=5")
+            ]);
+            if (Array.isArray(monitorRows) && monitorRows.length > 0) {
+              const runs = monitorRows.map(normalizeDbRun);
+              const latestRunId = runs[runs.length - 1];
+              try {
+                if (latestRunId.run_id) {
+                  const execRows = await fetchSupabase(
+                    cfg,
+                    `test_executions?run_id=eq.${encodeURIComponent(latestRunId.run_id)}&order=suite_name.asc`
+                  );
+                  if (Array.isArray(execRows) && execRows.length > 0) {
+                    latestRunId.suites = execRows.map(e => ({
+                      suite: e.suite_name,
+                      tests: e.tests_total,
+                      failures: e.tests_failures,
+                      errors: e.tests_errors,
+                      time_sec: e.duration_sec
+                    }));
+                  }
+                }
+              } catch (_ignoreExec) {}
+              if (!latestRunId.suites || latestRunId.suites.length === 0) {
+                try {
+                  const lastRes = await fetch(`./data/latest-metrics.json?t=${Date.now()}`, { cache: "no-store" });
+                  if (lastRes.ok) {
+                    const lastJson = await lastRes.json();
+                    if (lastJson && lastJson.commit_short === latestRunId.commit_short) {
+                      latestRunId.suites = lastJson.suites || [];
+                    }
+                  }
+                } catch (_ignore) {}
+              }
+              renderDashboard({ runs }, manual ? "En vivo (PostgreSQL RLS · actualizado)" : "En vivo (PostgreSQL RLS · Solo Lectura)");
+              renderTraceability(failureRows, defectRows, snapRows);
+              return;
+            }
+          }
+        }
+      } catch (_dbErr) {
+        /* Fallback limpio hacia JSON de respaldo */
+      }
+
+      try {
+        const res = await fetch(`./data/metrics-history.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderDashboard(data, manual ? "Respaldo JSON (actualizado)" : "Respaldo JSON (gh-pages)");
+        renderTraceability([], [], []);
+      } catch (_err) {
+        renderDashboard(SEED_HISTORY, "Modo offline / Seed local");
+        renderTraceability([], [], []);
+      }
+      loadSheetsMetrics();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadDashboard(false);
+      setInterval(() => loadDashboard(false), 60000);
+    });
+  </script>
+</body>
+</html>
