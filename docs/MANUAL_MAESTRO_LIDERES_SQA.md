@@ -18,9 +18,9 @@ Ya toda la infraestructura técnica quedó armada, probada y corriendo en la nub
 2. **Al guardar cambios en GitHub (`git push`):** Cada vez que alguien del equipo sube pruebas o cambios al repositorio, **GitHub Actions** despierta automáticamente un robot en la nube que:
    - Corre por separado las pruebas **Unitarias**, de **Integración** y por **Categorías ISO 25010** (*Completitud, Corrección y Pertinencia*).
    - Calcula cuántas líneas y ramas del código quedaron cubiertas (**JaCoCo**) y verifica que el frontend Vue compile sin errores.
-3. **Actualización automática en tiempo real:** Sin que nadie mueva un dedo, ese mismo robot envía los resultados al instante a:
-   - **Google Sheets** (pestañas `Datos_CI_TiempoReal` y `MONITOR_DINAMICO_TIEMPO_REAL`, sin dañar tus hojas de Fase 1).
-   - **El Monitor Web en vivo** (gráficos, semáforo e historial de las últimas corridas).
+3. **Actualización automática en tiempo real:** Sin que nadie mueva un dedo, ese mismo robot sincroniza los defectos de Jira (`KAN`) y envía los resultados de pruebas al instante a:
+   - **PostgreSQL en Supabase (RLS "Caja Negra" — solo lectura para el equipo):** Almacena todas las corridas CI, fallas granulares con trazabilidad a `KAN-XX`, cobertura JaCoCo, métricas `PCR`/`Slippage`/`Lead Time` y línea base de Fase 1 sin permitir edición manual (Google Sheets quedó congelado como archivo histórico de Fase 1 por seguridad de datos bajo ISO/IEC 25010).
+   - **El Monitor Web en vivo** (consulta las vistas de solo lectura de PostgreSQL para mostrar gráficos, semáforo, trazabilidad de fallas y estado de los 6 procesos SQA).
    - **Discord** (aviso en el canal del equipo con el resultado y los enlaces).
 
 > **Regla fundamental del Proyecto Final:** Nuestro objetivo **NO es corregir el código fuente de *The Blog***, sino probarlo rigurosamente, capturar fallas reales con evidencia verificable, hacer **Análisis de Causa Raíz (RCA)** y demostrar trazabilidad entre los defectos estáticos de la Fase 1 (`KAN-60` a `KAN-67`) y las pruebas dinámicas de esta Fase 2.
@@ -31,8 +31,9 @@ Ya toda la infraestructura técnica quedó armada, probada y corriendo en la nub
 
 | Herramienta | Enlace Directo | Para qué la usas |
 | :--- | :--- | :--- |
-| **Monitor Web en Tiempo Real** | https://panzerog.github.io/Blog-Equipo-M6-PACS/ | Ver el Semáforo (`VERDE`/`AMARILLO`/`ROJO`), gráficos JaCoCo, desglose ISO 25010 y estado de los 6 procesos SQA |
-| **Google Sheets Dinámico** | https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit | Revisar métricas en vivo en `Datos_CI_TiempoReal` y `MONITOR_DINAMICO_TIEMPO_REAL` junto a Fase 1 |
+| **Monitor Web en Tiempo Real** | https://panzerog.github.io/Blog-Equipo-M6-PACS/ | Ver el Semáforo (`VERDE`/`AMARILLO`/`ROJO`), gráficos JaCoCo, desglose ISO 25010, PCR Jira y fallas en vivo desde PostgreSQL RLS |
+| **Esquema PostgreSQL (RLS Caja Negra)** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS/blob/main/database/schema_sqa_supabase.sql | Consultar la estructura de tablas, vistas de solo lectura (`v_monitor_tiempo_real`, `v_trazabilidad_fallas_defectos`) y políticas RLS |
+| **Archivo Histórico Sheets (Fase 1 · Solo Lectura)** | https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit | Archivo histórico congelado de la línea base de Fase 1 (cierre de escritura dinámica por seguridad) |
 | **Dashboard Sheets Fase 1** | https://noashigod.github.io/Dashboard_SQA_M6_sheet/ | Referencia de métricas iniciales de Jira |
 | **Repositorio GitHub** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS | Código, pruebas automatizadas, manuales y entregables DevOp |
 | **GitHub Actions (Robot CI)** | https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions | Ver corridas, ejecutar pruebas bajo demanda (`Run workflow`) y descargar reportes |
@@ -40,6 +41,7 @@ Ya toda la infraestructura técnica quedó armada, probada y corriendo en la nub
 | **Confluence Hub (Ecosistema)** | https://sqa-team-m6.atlassian.net/wiki/spaces/ASEGURAMIE/pages/6717610 | Página `05. Ecosistema Tecnológico, Métricas y Gobernanza` |
 | **Confluence 05.1 — Arquitectura UML** | https://sqa-team-m6.atlassian.net/wiki/x/AgA-AQ | Diagramas UML del ecosistema y matriz de 6 procesos SQA (listo para el informe) |
 | **Confluence 05.2 — Autoevaluación** | https://sqa-team-m6.atlassian.net/wiki/x/AYA-AQ | Evaluación crítica bajo ISO/IEC 25010 e ISO/IEC 25059 |
+| **Confluence 05.3 — Arquitectura Agéntica C4** | https://sqa-team-m6.atlassian.net/wiki/x/AoBIAQ | Modelo C4 con bucle agéntico de decisión, revisión y autocorrección |
 
 ---
 
@@ -136,18 +138,26 @@ Tu trabajo es convertir los requisitos y los **8 hallazgos de código de Fase 1 
 ---
 
 ### 5.2 Nahomi Abella — Líder de Métricas (`sqa-metricas-monitor`)
-Tu trabajo es interpretar los datos reales que llegan automáticamente a Google Sheets y al Monitor Web para sustentar las decisiones del equipo con métricas de Proyecto, Proceso y Producto.
+Tu trabajo es analizar los datos reales almacenados en **PostgreSQL (Supabase con RLS en modo "Caja Negra")** y contrastarlos con el Monitor Web para sustentar las decisiones del equipo con métricas de Proyecto, Proceso y Producto.
 
-1. **Qué ves en Google Sheets (`PACS-SQA-Dashboard-Metricas-KAN`):**
-   - Tus pestañas originales de Fase 1 (**`Datos_Jira_Raw`**, **`Datos_Checklists_Estaticas`**, **`DASHBOARD_METRICAS_PACS`**) siguen intactas.
-   - El sistema creó 2 pestañas nuevas automáticas:
-     - **`Datos_CI_TiempoReal`**: historial fila por fila (25 columnas: timestamp, commit, semáforo, pass rate, unitarias, integración, categorías, % de Completitud/Corrección/Pertinencia, cobertura JaCoCo de líneas y ramas, enlace a la corrida).
-     - **`MONITOR_DINAMICO_TIEMPO_REAL`**: tablero en vivo con fórmulas automáticas y la tabla de los **6 procesos de gestión SQA**.
-   - **Cuidado importante:** Nunca borres ni renombres columnas en `Datos_CI_TiempoReal`. Si quieres hacer cálculos extra, referencia sus celdas desde otra pestaña.
-2. **Verificación pre y post carga (control de calidad de datos):**
-   - Cada vez que Andrés haga un `push` (o corran un `Run workflow` en Actions), verifica que el número de pruebas en **`MONITOR_DINAMICO_TIEMPO_REAL`** coincida con el del **Monitor Web (`gh-pages`)** y con Discord. Si hay fallos, valida que se reflejen sin maquillar los datos.
-3. **Usa tu agente en Antigravity:**
-   > *"Usa el skill `sqa-metricas-monitor`. Consulta en Jira vía MCP todas las incidencias de `KAN` y lee el último JSON/reporte de Surefire y JaCoCo del repositorio para generar el cuadro consolidado de métricas (Proyecto PCR, Proceso TDT y Producto ISO 25010) con umbrales y recomendaciones."*
+> **Por qué cambiamos Google Sheets por PostgreSQL RLS ("Caja Negra"):** Por seguridad e integridad de las métricas bajo **ISO/IEC 25010**, ninguna hoja editable puede centralizar datos oficiales de SQA. En Supabase solo el robot de GitHub Actions puede escribir (`INSERT`/`UPDATE`); todo el equipo tiene acceso estrictamente de **solo lectura (`SELECT`)**, evitando alteraciones manuales y conservando Google Sheets únicamente como archivo histórico de Fase 1.
+
+1. **Acceso seguro que te comparte José (y qué NO se comparte):**
+   - José te entregará únicamente: el enlace del **Monitor Web** (`https://panzerog.github.io/Blog-Equipo-M6-PACS/`), la URL del proyecto (`SUPABASE_URL`) y la **`Publishable key` (`sb_publishable_...`)** de solo lectura.
+   - *(Regla de seguridad: La `Secret key` `sb_secret_...` permanece protegida en los secretos de GitHub Actions y nunca se comparte ni se sube al código).*
+2. **Cómo usar y consultar los datos (3 formas):**
+   1. **Monitor Web en vivo (`https://panzerog.github.io/Blog-Equipo-M6-PACS/`):** Consulta automáticamente en modo solo lectura las vistas `v_monitor_tiempo_real`, `v_trazabilidad_fallas_defectos`, `jira_issues` y `quality_governance_snapshots`. Ahí ves el Semáforo, cobertura JaCoCo, desglose ISO 25010, **PCR Jira**, **Slippage promedio**, **Lead Time** y la tabla de **Trazabilidad de Fallas y Defectos Activos (`KAN-XX`)**.
+   2. **Consultas directas vía REST API / Python (`Solo Lectura`):** Si necesitas exportar tablas o hacer cálculos propios, consulta `GET <SUPABASE_URL>/rest/v1/<vista_o_tabla>` enviando únicamente la cabecera `apikey: <sb_publishable_...>` *(no envíes `Authorization: Bearer` con llaves `sb_publishable_*`)*. Tablas y vistas recomendadas:
+      - `v_monitor_tiempo_real` (métricas consolidadas por corrida CI)
+      - `v_trazabilidad_fallas_defectos` (detalle de cada falla enlazada a su ticket `KAN-XX`)
+      - `jira_issues` (sincronización de defectos, estados, `PCR` y `Slippage`)
+      - `test_failures` (mensajes de falla y trazas unitarias/integración)
+      - `quality_governance_snapshots` (línea base Fase 1 y Tasa de Rechazo de IA)
+   3. **Google Sheets (Archivo Histórico Fase 1):** Consúltalo solo como referencia histórica para comparar la evolución frente a la línea base de Fase 1 (`ICR 35.6%`, `DDA 24.6%`, `TDT 100%`).
+3. **Verificación pre y post carga (control de calidad de datos):**
+   - Cada vez que Andrés haga un `push` (o corran un `Run workflow` en Actions), verifica que el número de pruebas en el **Monitor Web / vista `v_monitor_tiempo_real`** coincida con GitHub Actions y Discord. Si hay fallos, valida que aparezcan en `v_trazabilidad_fallas_defectos` sin maquillar los datos.
+4. **Usa tu agente en Antigravity:**
+   > *"Usa el skill `sqa-metricas-monitor`. Consulta en Jira vía MCP todas las incidencias de `KAN`, lee las vistas de solo lectura de PostgreSQL (`v_monitor_tiempo_real`, `v_trazabilidad_fallas_defectos`, `jira_issues`, `quality_governance_snapshots`) y el último reporte de Surefire/JaCoCo para generar el cuadro consolidado de métricas (Proyecto PCR/Slippage, Proceso TDT/Lead Time y Producto ISO 25010) comparando contra la línea base de Fase 1."*
 
 ---
 

@@ -947,12 +947,15 @@
     }
 
     async function fetchSupabase(cfg, path) {
+      const headers = {
+        apikey: cfg.supabase_anon_key,
+        Accept: "application/json"
+      };
+      if (typeof cfg.supabase_anon_key === "string" && cfg.supabase_anon_key.split(".").length === 3) {
+        headers.Authorization = `Bearer ${cfg.supabase_anon_key}`;
+      }
       const res = await fetch(`${cfg.supabase_url}/rest/v1/${path}`, {
-        headers: {
-          apikey: cfg.supabase_anon_key,
-          Authorization: `Bearer ${cfg.supabase_anon_key}`,
-          Accept: "application/json"
-        },
+        headers,
         cache: "no-store"
       });
       if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);

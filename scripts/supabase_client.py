@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Cliente ligero de PostgREST para Supabase usando solo biblioteca estandar Python.
 
-Opera exclusivamente mediante la llave `service_role` desde variables de entorno
-para mantener la base de datos en modo "caja negra" (escritura restringida al CI).
+Opera exclusivamente mediante la llave `Secret key (sb_secret_...)` o el JWT
+heredado `service_role` desde variables de entorno para mantener la base de
+datos en modo "caja negra" (escritura restringida al CI).
 """
 
 from __future__ import annotations
@@ -40,6 +41,30 @@ def load_supabase_config() -> SupabaseConfig | None:
     return SupabaseConfig(url=url, service_key=key)
 
 
+def _is_jwt(key: str) -> bool:
+    """Retorna True solo si la llave tiene formato JWT clasico (header.payload.signature)."""
+    return key.count(".") == 2
+
+
+def build_headers(
+    service_key: str,
+    has_payload: bool = False,
+    prefer: str | None = None,
+) -> dict[str, str]:
+    """Construye cabeceras compatibles con llaves modernas (sb_secret_) y JWT heredadas."""
+    headers: dict[str, str] = {
+        "apikey": service_key,
+        "Accept": "application/json",
+    }
+    if _is_jwt(service_key):
+        headers["Authorization"] = f"Bearer {service_key}"
+    if has_payload:
+        headers["Content-Type"] = "application/json"
+    if prefer:
+        headers["Prefer"] = prefer
+    return headers
+
+
 def _request(
     config: SupabaseConfig,
     method: str,
@@ -49,17 +74,14 @@ def _request(
 ) -> Any:
     """Ejecuta una peticion HTTP autenticada contra Supabase PostgREST."""
     target = f"{config.rest_base}/{path_and_query.lstrip('/')}"
-    headers = {
-        "apikey": config.service_key,
-        "Authorization": f"Bearer {config.service_key}",
-        "Accept": "application/json",
-    }
+    headers = build_headers(
+        config.service_key,
+        has_payload=payload is not None,
+        prefer=prefer,
+    )
     body: bytes | None = None
     if payload is not None:
-        headers["Content-Type"] = "application/json"
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    if prefer:
-        headers["Prefer"] = prefer
 
     req = urllib.request.Request(target, data=body, headers=headers, method=method)
     try:
