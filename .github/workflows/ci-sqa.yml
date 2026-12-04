@@ -23,6 +23,9 @@ jobs:
       - name: Checkout repositorio
         uses: actions/checkout@v5
 
+      - name: Registrar marca de inicio para Lead Time
+        run: echo "GITHUB_RUN_STARTED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> "$GITHUB_ENV"
+
       - name: Configurar JDK 17 y cache Maven
         uses: actions/setup-java@v5
         with:
@@ -123,7 +126,7 @@ jobs:
         run: npm run lint
 
   publicar-monitor-vivo:
-    name: Publicar Monitor en Tiempo Real (Sheets + Pages)
+    name: Publicar Monitor en Tiempo Real (PostgreSQL + Pages)
     needs: [ backend-pruebas-sqa, frontend-validacion ]
     if: always()
     runs-on: ubuntu-latest
@@ -169,32 +172,21 @@ jobs:
           path: final-sqa-metrics.json
           if-no-files-found: warn
 
-      - name: Enviar telemetria a Google Sheets Webhook
+      - name: Sincronizar Jira (KAN) y publicar metricas en PostgreSQL (Supabase)
         env:
-          GSHEETS_WEBHOOK_URL: ${{ secrets.GSHEETS_WEBHOOK_URL }}
-          GSHEETS_WEBHOOK_TOKEN: ${{ secrets.GSHEETS_WEBHOOK_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
         run: |
-          if [ -z "$GSHEETS_WEBHOOK_URL" ]; then
-            echo "GSHEETS_WEBHOOK_URL no configurado; omitiendo sincronizacion con Google Sheets."
-            exit 0
-          fi
-
-          python3 - << 'PY'
-          import json, os
-          with open("final-sqa-metrics.json", "r", encoding="utf-8") as fh:
-              data = json.load(fh)
-          token = os.environ.get("GSHEETS_WEBHOOK_TOKEN", "").strip()
-          if token:
-              data["token"] = token
-          with open("payload_gsheets.json", "w", encoding="utf-8") as out:
-              json.dump(data, out, ensure_ascii=False)
-          PY
-
-          curl -fsSL -H "Content-Type: application/json" --data-binary @payload_gsheets.json "$GSHEETS_WEBHOOK_URL"
-          echo ""
+          python3 scripts/sync_jira_metrics.py
+          python3 scripts/push_to_database.py --input final-sqa-metrics.json
 
       - name: Publicar Monitor Web en rama gh-pages
         if: ${{ !cancelled() && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -217,12 +209,23 @@ jobs:
           cp -f monitor/dashboard/index.html "$WORK_DIR/index.html"
           touch "$WORK_DIR/.nojekyll"
 
+          python3 - << 'PY'
+          import json, os
+          cfg = {
+              "supabase_url": os.environ.get("SUPABASE_URL", "").strip().rstrip("/"),
+              "supabase_anon_key": os.environ.get("SUPABASE_ANON_KEY", "").strip(),
+          }
+          with open("/tmp/gh-pages/data/db-config.json", "w", encoding="utf-8") as out:
+              json.dump(cfg, out, indent=2)
+              out.write("\n")
+          PY
+
           python3 scripts/collect_ci_metrics.py \
             --input final-sqa-metrics.json \
             --append-history "$WORK_DIR/data/metrics-history.json" \
             --latest-output "$WORK_DIR/data/latest-metrics.json"
 
-          git -C "$WORK_DIR" add index.html .nojekyll data/metrics-history.json data/latest-metrics.json
+          git -C "$WORK_DIR" add index.html .nojekyll data/metrics-history.json data/latest-metrics.json data/db-config.json
           if git -C "$WORK_DIR" diff --cached --quiet; then
             echo "Sin cambios nuevos para publicar en gh-pages."
           else
@@ -289,6 +292,7 @@ jobs:
           line_cov = metrics.get("line_coverage_pct")
           branch_cov = metrics.get("branch_coverage_pct")
           pass_rate = metrics.get("pass_rate_pct")
+          lead_time = metrics.get("lead_time_sec")
 
           fields = [
               {"name": "Semaforo SQA", "value": gate, "inline": True},
@@ -300,7 +304,7 @@ jobs:
               {"name": "Pass Rate (ICR CI)", "value": f"{pass_rate}%" if pass_rate is not None else "N/D", "inline": True},
               {"name": "JaCoCo Lineas", "value": f"{line_cov}%" if line_cov is not None else "N/D", "inline": True},
               {"name": "JaCoCo Ramas", "value": f"{branch_cov}%" if branch_cov is not None else "N/D", "inline": True},
-              {"name": "Jobs CI", "value": f"Back: `{back}` | Front: `{front}` | Monitor: `{mon}`", "inline": False},
+              {"name": "Jobs CI / Lead Time", "value": f"Back: `{back}` | Front: `{front}` | DB/Monitor: `{mon}`" + (f" | {lead_time}s" if lead_time is not None else ""), "inline": False},
               {"name": "Monitor Web en Tiempo Real", "value": "https://panzerog.github.io/Blog-Equipo-M6-PACS/", "inline": False},
               {"name": "Commit", "value": msg, "inline": False},
           ]

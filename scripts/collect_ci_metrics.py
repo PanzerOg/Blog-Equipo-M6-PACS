@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 import glob
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 from typing import Any
@@ -22,11 +23,34 @@ ISO_SUBCHARACTERISTICS = ("completitud", "correccion", "pertinencia")
 CATEGORIES = ("unitaria", "integracion", "categoria")
 MAX_HISTORY_RUNS = 50
 MIN_HEALTHY_LINE_COVERAGE_PCT = 30.0
+MAX_STACK_TRACE_CHARS = 4000
+JIRA_KEY_RE = re.compile(r"\bKAN-\d+\b", re.IGNORECASE)
+
+
+def extract_jira_key(*texts: str) -> str | None:
+    """Extrae la primera referencia a ticket KAN-XX encontrada en los textos dados."""
+    for text in texts:
+        if not text:
+            continue
+        match = JIRA_KEY_RE.search(text)
+        if match:
+            return match.group(0).upper()
+    return None
+
+
+def detect_iso_subcharacteristic(*texts: str) -> str | None:
+    """Detecta la subcaracteristica ISO/IEC 25010 mencionada en nombre o clase."""
+    combined = " ".join(t.lower() for t in texts if t)
+    for sub in ISO_SUBCHARACTERISTICS:
+        if sub in combined:
+            return sub
+    return None
 
 
 def parse_testsuite_xml(path: str) -> dict[str, Any]:
-    """Parsea un archivo TEST-*.xml de Maven Surefire."""
+    """Parsea un archivo TEST-*.xml de Maven Surefire incluyendo fallas granulares."""
     root = ET.parse(path).getroot()
+    suite_name = root.attrib.get("name", os.path.basename(path))
     total = int(root.attrib.get("tests", 0))
     failures = int(root.attrib.get("failures", 0))
     errors = int(root.attrib.get("errors", 0))
@@ -36,28 +60,54 @@ def parse_testsuite_xml(path: str) -> dict[str, Any]:
     testcases = []
     for tc in root.findall("testcase"):
         tc_name = tc.attrib.get("name", "")
+        tc_class = tc.attrib.get("classname", "") or suite_name
         tc_status = "passed"
-        if tc.find("failure") is not None:
+        failure_kind = None
+        failure_type = None
+        failure_message = None
+        stack_trace = None
+
+        fail_node = tc.find("failure")
+        err_node = tc.find("error")
+        if fail_node is not None:
             tc_status = "failed"
-        elif tc.find("error") is not None:
+            failure_kind = "failure"
+            failure_type = fail_node.attrib.get("type", "") or None
+            failure_message = (fail_node.attrib.get("message", "") or "").strip() or None
+            raw_trace = (fail_node.text or "").strip()
+            stack_trace = raw_trace[:MAX_STACK_TRACE_CHARS] if raw_trace else None
+        elif err_node is not None:
             tc_status = "error"
+            failure_kind = "error"
+            failure_type = err_node.attrib.get("type", "") or None
+            failure_message = (err_node.attrib.get("message", "") or "").strip() or None
+            raw_trace = (err_node.text or "").strip()
+            stack_trace = raw_trace[:MAX_STACK_TRACE_CHARS] if raw_trace else None
         elif tc.find("skipped") is not None:
             tc_status = "skipped"
+
         testcases.append({
+            "suite": suite_name,
             "name": tc_name,
-            "classname": tc.attrib.get("classname", ""),
-            "time_sec": float(tc.attrib.get("time", 0.0)),
+            "classname": tc_class,
+            "time_sec": round(float(tc.attrib.get("time", 0.0) or 0.0), 3),
             "status": tc_status,
+            "iso_subcharacteristic": detect_iso_subcharacteristic(tc_name, tc_class),
+            "failure_kind": failure_kind,
+            "failure_type": failure_type,
+            "failure_message": failure_message,
+            "stack_trace": stack_trace,
+            "jira_issue_key": extract_jira_key(tc_name, tc_class, failure_message or "", stack_trace or ""),
         })
 
     return {
-        "suite": root.attrib.get("name", os.path.basename(path)),
+        "suite": suite_name,
         "tests": total,
         "passed": passed,
         "failures": failures,
         "errors": errors,
         "skipped": skipped,
-        "time_sec": round(float(root.attrib.get("time", 0.0)), 3),
+        "time_sec": round(float(root.attrib.get("time", 0.0) or 0.0), 3),
         "testcases": testcases,
     }
 
@@ -84,10 +134,15 @@ def aggregate_suites(suites: list[dict[str, Any]]) -> dict[str, int]:
     return totals
 
 
-def collect_category_metrics(backend_dir: str, fallback_suites: list[dict[str, Any]]) -> tuple[dict[str, dict[str, int]], list[dict[str, Any]]]:
+def collect_category_metrics(
+    backend_dir: str,
+    fallback_suites: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, int]], list[dict[str, Any]], dict[tuple[str, str], str], dict[str, str]]:
     """Lee reportes por categoria desde target/sqa-reports/<cat> o usa clasificacion fallback."""
     sqa_root = os.path.join(backend_dir, "target", "sqa-reports")
     parsed_by_cat: dict[str, list[dict[str, Any]]] = {cat: [] for cat in CATEGORIES}
+    testcase_cat_map: dict[tuple[str, str], str] = {}
+    suite_cat_map: dict[str, str] = {}
     used_dedicated = False
 
     for cat in CATEGORIES:
@@ -97,7 +152,11 @@ def collect_category_metrics(backend_dir: str, fallback_suites: list[dict[str, A
             used_dedicated = True
             for path in files:
                 try:
-                    parsed_by_cat[cat].append(parse_testsuite_xml(path))
+                    parsed = parse_testsuite_xml(path)
+                    parsed_by_cat[cat].append(parsed)
+                    suite_cat_map.setdefault(parsed["suite"], cat)
+                    for tc in parsed.get("testcases", []):
+                        testcase_cat_map.setdefault((tc["classname"], tc["name"]), cat)
                 except Exception as exc:
                     print(f"Aviso leyendo {path}: {exc}", file=sys.stderr)
 
@@ -105,9 +164,12 @@ def collect_category_metrics(backend_dir: str, fallback_suites: list[dict[str, A
         for suite in fallback_suites:
             cat = classify_suite_name(suite["suite"])
             parsed_by_cat[cat].append(suite)
+            suite_cat_map.setdefault(suite["suite"], cat)
+            for tc in suite.get("testcases", []):
+                testcase_cat_map.setdefault((tc["classname"], tc["name"]), cat)
 
     summary = {cat: aggregate_suites(parsed_by_cat[cat]) for cat in CATEGORIES}
-    return summary, parsed_by_cat["categoria"]
+    return summary, parsed_by_cat["categoria"], testcase_cat_map, suite_cat_map
 
 
 def collect_iso_breakdown(categoria_suites: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
@@ -186,14 +248,39 @@ def compute_quality_gate(
     return "VERDE"
 
 
+def parse_iso_utc(raw_ts: str | None) -> datetime | None:
+    """Convierte una cadena ISO-8601 UTC en objeto datetime con zona horaria."""
+    if not raw_ts or not raw_ts.strip():
+        return None
+    normalized = raw_ts.strip().replace("Z", "+00:00")
+    try:
+        dt = datetime.fromisoformat(normalized)
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def compute_lead_time_sec(started_at_utc: str | None, finished_at: datetime | None = None) -> int | None:
+    """Calcula segundos transcurridos desde started_at_utc hasta finished_at."""
+    start_dt = parse_iso_utc(started_at_utc)
+    if not start_dt:
+        return None
+    end_dt = finished_at or datetime.now(timezone.utc)
+    return max(0, int((end_dt - start_dt).total_seconds()))
+
+
 def enrich_with_statuses(
     metrics: dict[str, Any],
     backend_status: str,
     frontend_status: str,
 ) -> dict[str, Any]:
-    """Actualiza estados de jobs CI y recalcula el semaforo de calidad."""
+    """Actualiza estados de jobs CI, Lead Time y recalcula el semaforo de calidad."""
     metrics["backend_status"] = backend_status
     metrics["frontend_status"] = frontend_status
+    started = metrics.get("started_at_utc") or os.environ.get("GITHUB_RUN_STARTED_AT", "").strip() or None
+    if started:
+        metrics["started_at_utc"] = started
+        metrics["lead_time_sec"] = compute_lead_time_sec(started)
     metrics["quality_gate"] = compute_quality_gate(
         tests_total=int(metrics.get("tests_total", 0)),
         tests_failures=int(metrics.get("tests_failures", 0)),
@@ -216,21 +303,32 @@ def build_metrics(backend_dir: str, backend_status: str, frontend_status: str) -
         except Exception as exc:
             print(f"Aviso leyendo {path}: {exc}", file=sys.stderr)
 
-    by_category, categoria_suites = collect_category_metrics(backend_dir, surefire_suites)
+    by_category, categoria_suites, tc_cat_map, suite_cat_map = collect_category_metrics(backend_dir, surefire_suites)
     iso_breakdown = collect_iso_breakdown(categoria_suites)
 
+    testcases_detail: list[dict[str, Any]] = []
     if surefire_suites:
         overall = aggregate_suites(surefire_suites)
-        public_suites = [
-            {k: v for k, v in s.items() if k != "testcases"}
-            for s in surefire_suites
-        ]
+        public_suites = []
+        for s in surefire_suites:
+            suite_cat = suite_cat_map.get(s["suite"], classify_suite_name(s["suite"]))
+            suite_summary = {k: v for k, v in s.items() if k != "testcases"}
+            suite_summary["category"] = suite_cat
+            public_suites.append(suite_summary)
+            for tc in s.get("testcases", []):
+                tc_copy = dict(tc)
+                tc_copy["category"] = tc_cat_map.get((tc["classname"], tc["name"]), suite_cat)
+                testcases_detail.append(tc_copy)
     else:
         overall = {
             key: sum(by_category[cat][key] for cat in CATEGORIES)
             for key in ("total", "passed", "failures", "errors", "skipped")
         }
         public_suites = []
+
+    failures_detail = [
+        tc for tc in testcases_detail if tc.get("status") in ("failed", "error")
+    ]
 
     jacoco_path = os.path.join(backend_dir, "target", "site", "jacoco", "jacoco.xml")
     jacoco_counters = collect_jacoco_metrics(jacoco_path)
@@ -244,6 +342,10 @@ def build_metrics(backend_dir: str, backend_status: str, frontend_status: str) -
     passed = overall["passed"]
     pass_rate = round((passed / total) * 100, 2) if total > 0 else 0.0
 
+    now_utc = datetime.now(timezone.utc)
+    started_at_utc = os.environ.get("GITHUB_RUN_STARTED_AT", "").strip() or None
+    lead_time_sec = compute_lead_time_sec(started_at_utc, now_utc)
+
     commit_sha = os.environ.get("GITHUB_SHA", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "PanzerOg/Blog-Equipo-M6-PACS")
     run_id = os.environ.get("GITHUB_RUN_ID", "")
@@ -255,8 +357,10 @@ def build_metrics(backend_dir: str, backend_status: str, frontend_status: str) -
     commit_message = raw_msg.splitlines()[0][:180] if raw_msg else "Ejecucion CI / Local"
 
     metrics: dict[str, Any] = {
-        "schema_version": "1.0",
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "schema_version": "2.0",
+        "timestamp_utc": now_utc.isoformat(),
+        "started_at_utc": started_at_utc,
+        "lead_time_sec": lead_time_sec,
         "repository": repo,
         "branch": os.environ.get("GITHUB_REF_NAME", "local"),
         "commit_sha": commit_sha,
@@ -281,6 +385,8 @@ def build_metrics(backend_dir: str, backend_status: str, frontend_status: str) -
         "class_coverage_pct": class_cov,
         "jacoco": jacoco_counters,
         "suites": public_suites,
+        "testcases_detail": testcases_detail,
+        "failures_detail": failures_detail,
     }
     return enrich_with_statuses(metrics, backend_status, frontend_status)
 

@@ -220,9 +220,9 @@
 
     <nav class="links-bar" aria-label="Accesos del Ecosistema SQA">
       <a class="btn-link" href="https://sqa-team-m6.atlassian.net/jira/software/projects/KAN/boards" target="_blank" rel="noopener">Tablero Jira (KAN)</a>
-      <a class="btn-link" href="https://sqa-team-m6.atlassian.net/wiki/spaces/SQA/pages/6717610" target="_blank" rel="noopener">Confluence Hub (Ecosistema)</a>
-      <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit" target="_blank" rel="noopener">Google Sheets (Datos_CI_TiempoReal)</a>
-      <a class="btn-link" href="https://noashigod.github.io/Dashboard_SQA_M6_sheet/" target="_blank" rel="noopener">Dashboard Sheets Fase 1</a>
+      <a class="btn-link" href="https://sqa-team-m6.atlassian.net/wiki/spaces/ASEGURAMIE/pages/6717610" target="_blank" rel="noopener">Confluence Hub (Ecosistema)</a>
+      <a class="btn-link" href="https://github.com/PanzerOg/Blog-Equipo-M6-PACS/blob/main/database/schema_sqa_supabase.sql" target="_blank" rel="noopener">Esquema PostgreSQL (RLS Caja Negra)</a>
+      <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit" target="_blank" rel="noopener">Archivo Historico Sheets (Fase 1 · Solo Lectura)</a>
       <a class="btn-link" href="https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions" target="_blank" rel="noopener">GitHub Actions CI</a>
     </nav>
 
@@ -248,8 +248,13 @@
         <div class="kpi-sub" id="kpiInstrClass">Instrucciones --% · Clases --%</div>
       </article>
       <article class="card">
-        <div class="kpi-label">Estado Jobs CI</div>
-        <div class="kpi-value" id="kpiCiJobs" style="font-size:1.25rem;">--</div>
+        <div class="kpi-label">PCR Jira (KAN) &amp; Defectos</div>
+        <div class="kpi-value" id="kpiPcrJira">--%</div>
+        <div class="kpi-sub" id="kpiJiraDetail">Slippage prom: -- d · Abiertos: --</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Estado CI &amp; Lead Time</div>
+        <div class="kpi-value" id="kpiCiJobs" style="font-size:1.15rem;">--</div>
         <div class="kpi-sub" id="kpiLastCommit">Commit --</div>
       </article>
       <article class="card">
@@ -362,6 +367,27 @@
             </tr>
           </thead>
           <tbody id="processesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <div class="section-title">
+        <span>Trazabilidad de Fallas y Defectos Activos (Dato Estrella — Jira KAN)</span>
+        <span class="section-subtitle" id="govBaselineBadge">Linea Base Fase 1: ICR 35.6% · DDA 24.6% · TDT 100%</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Origen / Caso de Prueba</th>
+              <th>Ticket Jira</th>
+              <th>Tipo / Subcaracteristica</th>
+              <th>Estado</th>
+              <th>Detalle / Resumen del Defecto o Falla</th>
+            </tr>
+          </thead>
+          <tbody id="traceabilityBody"></tbody>
         </table>
       </div>
     </section>
@@ -510,11 +536,11 @@
       const gateClass = `gate-${gate}`;
       const cov = Number(latest.line_coverage_pct || 0);
       const rows = [
-        { p: "1. Planificacion", l: "Gabriel Lopez (Lider General)", m: "PACS + Backlog KAN sincronizado via MCP", e: "Jira & Confluence Hub", s: "ACTIVO", c: "gate-VERDE" },
+        { p: "1. Planificacion", l: "Gabriel Lopez (Lider General)", m: "PACS + Backlog KAN sincronizado via API REST / MCP", e: `PCR Jira: ${fmtNum(latest.jira_pcr_pct, "%")}`, s: "ACTIVO", c: "gate-VERDE" },
         { p: "2. Ejecucion", l: "Andres Cardozo (Lider Funcional)", m: "Disparo automatico @Tag unitaria / integracion / categoria", e: `Backend CI: ${latest.backend_status || "--"}`, s: (latest.backend_status || "N/D").toUpperCase(), c: latest.backend_status === "success" ? "gate-VERDE" : "gate-ROJO" },
         { p: "3. Direccion", l: "Gabriel Lopez & Jose Montes de Oca", m: "Notificaciones Discord enriquecidas + commits trazados KAN", e: `Commit ${latest.commit_short || "--"}`, s: gate, c: gateClass },
-        { p: "4. Monitoreo", l: "Jose Montes de Oca (Lider DevOp)", m: "Colector Python + Webhook Google Sheets + gh-pages", e: "Datos_CI_TiempoReal", s: "EN LINEA", c: "gate-VERDE" },
-        { p: "5. Control", l: "Rebeca Lopez (Escriba-Auditora)", m: "Semaforo SQA + Artefactos Surefire y JaCoCo XML/HTML", e: `Pass Rate ${fmtNum(latest.pass_rate_pct, "%")}`, s: gate, c: gateClass },
+        { p: "4. Monitoreo", l: "Jose Montes de Oca (Lider DevOp)", m: "Colector Python + PostgreSQL RLS (Caja Negra) + gh-pages", e: "v_monitor_tiempo_real", s: "EN LINEA", c: "gate-VERDE" },
+        { p: "5. Control", l: "Rebeca Lopez (Escriba-Auditora)", m: "Semaforo SQA + Registro inmutable de fallas en BD + Artifacts", e: `Pass Rate ${fmtNum(latest.pass_rate_pct, "%")}`, s: gate, c: gateClass },
         { p: "6. Evaluacion", l: "Nahomi Abella (Lider de Metricas)", m: "Tendencia ISO/IEC 25010 (Completitud/Correccion/Pertinencia)", e: `Lineas JaCoCo ${fmtNum(cov, "%")}`, s: cov >= 30 ? "CONFORME" : "ALERTA", c: cov >= 30 ? "gate-VERDE" : "gate-AMARILLO" }
       ];
 
@@ -527,6 +553,98 @@
           <td><span class="badge ${escapeHtml(r.c)}">${escapeHtml(r.s)}</span></td>
         </tr>
       `).join("");
+    }
+
+    function normalizeDbRun(row) {
+      return {
+        run_id: row.run_id,
+        timestamp_utc: row.timestamp_utc,
+        lead_time_sec: row.lead_time_sec,
+        branch: row.branch,
+        commit_short: row.commit_short,
+        commit_message: row.commit_message,
+        actor: row.actor,
+        run_url: row.run_url,
+        tests_total: row.tests_total,
+        tests_passed: row.tests_passed,
+        tests_failures: row.tests_failures,
+        tests_errors: row.tests_errors,
+        tests_skipped: row.tests_skipped,
+        pass_rate_pct: row.pass_rate_pct,
+        by_category: {
+          unitaria: { total: row.unitaria_total ?? 0, passed: row.unitaria_passed ?? 0 },
+          integracion: { total: row.integracion_total ?? 0, passed: row.integracion_passed ?? 0 },
+          categoria: { total: row.categoria_total ?? 0, passed: row.categoria_passed ?? 0 }
+        },
+        iso_25010_adecuacion_funcional: {
+          completitud: { total: row.completitud_total ?? 0, passed: row.completitud_passed ?? 0 },
+          correccion: { total: row.correccion_total ?? 0, passed: row.correccion_passed ?? 0 },
+          pertinencia: { total: row.pertinencia_total ?? 0, passed: row.pertinencia_passed ?? 0 }
+        },
+        line_coverage_pct: row.line_coverage_pct,
+        branch_coverage_pct: row.branch_coverage_pct,
+        instruction_coverage_pct: row.instruction_coverage_pct,
+        method_coverage_pct: row.method_coverage_pct,
+        class_coverage_pct: row.class_coverage_pct,
+        backend_status: row.backend_status,
+        frontend_status: row.frontend_status,
+        quality_gate: row.quality_gate,
+        jira_pcr_pct: row.jira_pcr_pct,
+        jira_avg_slippage_days: row.jira_avg_slippage_days,
+        jira_defects_open_count: row.jira_defects_open_count,
+        jira_defects_total_count: row.jira_defects_total_count,
+        suites: row.suites || []
+      };
+    }
+
+    function renderTraceability(failures, jiraDefects, snapshots) {
+      const fase1 = (snapshots || []).find(s => s.snapshot_key === "fase1_linea_base");
+      const iaAudit = (snapshots || []).find(s => s.snapshot_key === "fase2_auditoria_ia");
+      const badgeParts = [];
+      if (fase1) {
+        badgeParts.push(`Fase 1: ICR ${fmtNum(fase1.icr_pct, "%")} · DDA ${fmtNum(fase1.dda_pct, "%")} · TDT ${fmtNum(fase1.tdt_pct, "%")}`);
+      } else {
+        badgeParts.push("Linea Base Fase 1: ICR 35.6% · DDA 24.6% · TDT 100%");
+      }
+      if (iaAudit && iaAudit.ai_rejection_rate_pct !== null && iaAudit.ai_rejection_rate_pct !== undefined) {
+        badgeParts.push(`Rechazo IA: ${fmtNum(iaAudit.ai_rejection_rate_pct, "%")}`);
+      }
+      document.getElementById("govBaselineBadge").textContent = badgeParts.join(" | ");
+
+      const tbody = document.getElementById("traceabilityBody");
+      const rowsHtml = [];
+
+      for (const f of (failures || [])) {
+        const ticket = f.jira_issue_key
+          ? `<a class="inline-link" href="https://sqa-team-m6.atlassian.net/browse/${escapeHtml(f.jira_issue_key)}" target="_blank" rel="noopener"><code>${escapeHtml(f.jira_issue_key)}</code></a>`
+          : `<code>Sin ticket</code>`;
+        rowsHtml.push(`
+          <tr>
+            <td><strong>CI Falla (${escapeHtml(f.commit_short || "--")})</strong><br><code>${escapeHtml(f.testcase_name || "")}</code></td>
+            <td>${ticket}</td>
+            <td><code>${escapeHtml(f.failure_kind || "failure")}</code> · ${escapeHtml(f.iso_subcharacteristic || f.category || "--")}</td>
+            <td><span class="badge gate-ROJO">${escapeHtml(f.jira_status || "FALLA CI")}</span></td>
+            <td>${escapeHtml((f.failure_message || f.jira_summary || "Revisar traza en Artifacts").slice(0, 140))}</td>
+          </tr>
+        `);
+      }
+
+      for (const d of (jiraDefects || []).slice(0, 12)) {
+        const badgeCls = d.is_done ? "gate-VERDE" : "gate-AMARILLO";
+        rowsHtml.push(`
+          <tr>
+            <td>Defecto Jira (<code>${escapeHtml(d.phase_label || "KAN")}</code>)</td>
+            <td><a class="inline-link" href="https://sqa-team-m6.atlassian.net/browse/${escapeHtml(d.issue_key)}" target="_blank" rel="noopener"><code>${escapeHtml(d.issue_key)}</code></a></td>
+            <td>${escapeHtml(d.issue_type || "Error")} · ${escapeHtml(d.priority_name || "--")}</td>
+            <td><span class="badge ${badgeCls}">${escapeHtml(d.status_name || "--")}</span></td>
+            <td>${escapeHtml(d.summary || "")}</td>
+          </tr>
+        `);
+      }
+
+      tbody.innerHTML = rowsHtml.length
+        ? rowsHtml.join("")
+        : `<tr><td colspan="5" style="color:var(--muted)">0 fallas activas en la ultima corrida CI. Conecta SUPABASE_URL y SUPABASE_ANON_KEY para listar los defectos de Jira KAN en vivo.</td></tr>`;
     }
 
     function renderCharts(runs) {
@@ -711,8 +829,14 @@
       document.getElementById("kpiInstrClass").textContent =
         `Instr ${fmtNum(latest.instruction_coverage_pct, "%")} · Clases ${fmtNum(latest.class_coverage_pct, "%")}`;
 
+      document.getElementById("kpiPcrJira").textContent =
+        latest.jira_pcr_pct !== null && latest.jira_pcr_pct !== undefined ? fmtNum(latest.jira_pcr_pct, "%") : "Pend. sync";
+      document.getElementById("kpiJiraDetail").textContent =
+        `Slippage prom: ${latest.jira_avg_slippage_days !== null && latest.jira_avg_slippage_days !== undefined ? fmtNum(latest.jira_avg_slippage_days, " d") : "N/D"} · Defectos abiertos: ${latest.jira_defects_open_count ?? "--"}`;
+
+      const leadTxt = latest.lead_time_sec !== null && latest.lead_time_sec !== undefined ? ` · ${latest.lead_time_sec}s` : "";
       document.getElementById("kpiCiJobs").textContent =
-        `Back: ${latest.backend_status || "--"} · Front: ${latest.frontend_status || "--"}`;
+        `Back: ${latest.backend_status || "--"} · Front: ${latest.frontend_status || "--"}${leadTxt}`;
       document.getElementById("kpiLastCommit").textContent =
         `${latest.commit_short || "--"} (${latest.branch || "main"}) por ${latest.actor || "--"}`;
 
@@ -822,14 +946,81 @@
       }
     }
 
+    async function fetchSupabase(cfg, path) {
+      const res = await fetch(`${cfg.supabase_url}/rest/v1/${path}`, {
+        headers: {
+          apikey: cfg.supabase_anon_key,
+          Authorization: `Bearer ${cfg.supabase_anon_key}`,
+          Accept: "application/json"
+        },
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+      return res.json();
+    }
+
     async function loadDashboard(manual = false) {
+      try {
+        const cfgRes = await fetch(`./data/db-config.json?t=${Date.now()}`, { cache: "no-store" });
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg && cfg.supabase_url && cfg.supabase_anon_key) {
+            const [monitorRows, failureRows, defectRows, snapRows] = await Promise.all([
+              fetchSupabase(cfg, "v_monitor_tiempo_real?order=timestamp_utc.asc&limit=50"),
+              fetchSupabase(cfg, "v_trazabilidad_fallas_defectos?order=detected_at.desc&limit=30"),
+              fetchSupabase(cfg, "jira_issues?is_defect=eq.true&order=issue_key.asc&limit=50"),
+              fetchSupabase(cfg, "quality_governance_snapshots?order=captured_at.desc&limit=5")
+            ]);
+            if (Array.isArray(monitorRows) && monitorRows.length > 0) {
+              const runs = monitorRows.map(normalizeDbRun);
+              const latestRunId = runs[runs.length - 1];
+              try {
+                if (latestRunId.run_id) {
+                  const execRows = await fetchSupabase(
+                    cfg,
+                    `test_executions?run_id=eq.${encodeURIComponent(latestRunId.run_id)}&order=suite_name.asc`
+                  );
+                  if (Array.isArray(execRows) && execRows.length > 0) {
+                    latestRunId.suites = execRows.map(e => ({
+                      suite: e.suite_name,
+                      tests: e.tests_total,
+                      failures: e.tests_failures,
+                      errors: e.tests_errors,
+                      time_sec: e.duration_sec
+                    }));
+                  }
+                }
+              } catch (_ignoreExec) {}
+              if (!latestRunId.suites || latestRunId.suites.length === 0) {
+                try {
+                  const lastRes = await fetch(`./data/latest-metrics.json?t=${Date.now()}`, { cache: "no-store" });
+                  if (lastRes.ok) {
+                    const lastJson = await lastRes.json();
+                    if (lastJson && lastJson.commit_short === latestRunId.commit_short) {
+                      latestRunId.suites = lastJson.suites || [];
+                    }
+                  }
+                } catch (_ignore) {}
+              }
+              renderDashboard({ runs }, manual ? "En vivo (PostgreSQL RLS · actualizado)" : "En vivo (PostgreSQL RLS · Solo Lectura)");
+              renderTraceability(failureRows, defectRows, snapRows);
+              return;
+            }
+          }
+        }
+      } catch (_dbErr) {
+        /* Fallback limpio hacia JSON de respaldo */
+      }
+
       try {
         const res = await fetch(`./data/metrics-history.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        renderDashboard(data, manual ? "En vivo (actualizado)" : "En vivo (gh-pages)");
+        renderDashboard(data, manual ? "Respaldo JSON (actualizado)" : "Respaldo JSON (gh-pages)");
+        renderTraceability([], [], []);
       } catch (_err) {
         renderDashboard(SEED_HISTORY, "Modo offline / Seed local");
+        renderTraceability([], [], []);
       }
       loadSheetsMetrics();
     }

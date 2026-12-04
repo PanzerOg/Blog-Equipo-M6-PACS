@@ -1,11 +1,24 @@
 /**
- * SQA Equipo M6 - Webhook de Telemetria CI/CD hacia Google Sheets
+ * DEPRECADO — MIGRADO A POSTGRESQL (SUPABASE RLS "CAJA NEGRA")
+ * Fecha de deprecacion: 2026-12-04
+ *
+ * Por requisitos de seguridad e integridad de datos bajo ISO/IEC 25010, el pipeline
+ * CI/CD (.github/workflows/ci-sqa.yml) ya NO envia metricas a Google Sheets.
+ * Las metricas en tiempo real, fallas granulares y sincronizacion Jira (KAN) ahora
+ * residen en PostgreSQL (database/schema_sqa_supabase.sql) con Row-Level Security (RLS).
+ *
+ * Accion operativa requerida:
+ * 1. Revocar / archivar el despliegue Web App de este Apps Script en Google Cloud.
+ * 2. Configurar PACS-SQA-Dashboard-Metricas-KAN en modo Solo Lectura como archivo
+ *    historico inmutable de Fase 1.
+ *
+ * (Codigo previo conservado abajo unicamente como referencia historica de Fase 4)
+ */
+
+/**
+ * SQA Equipo M6 - Webhook de Telemetria CI/CD hacia Google Sheets (HISTORICO)
  * Repositorio: PanzerOg/Blog-Equipo-M6-PACS
  * Hoja destino: https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit
- *
- * IMPORTANTE: Este script NO modifica ni elimina la pestaña existente "Datos_Jira_Raw"
- * ni otras pestañas de Fase 1. Solo crea/actualiza "Datos_CI_TiempoReal" y
- * "MONITOR_DINAMICO_TIEMPO_REAL".
  */
 
 var SPREADSHEET_ID = "1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU";
