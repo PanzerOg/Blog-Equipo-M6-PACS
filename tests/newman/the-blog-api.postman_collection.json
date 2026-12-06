@@ -1,0 +1,636 @@
+{
+  "info": {
+    "name": "The Blog SQA - Integracion API (KAN-80 / KAN-81)",
+    "_postman_id": "9f8e7d6c-5b4a-4321-8765-0123456789ab",
+    "description": "Suite Newman de contratos API para The Blog (Equipo M6 SQA - Adecuacion Funcional ISO/IEC 25010). Trazada a CP-01..CP-05 de KAN-80 y KAN-81 sobre el perfil aislado testenv.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "seedUserId", "value": "usr-test-001" },
+    { "key": "seedUsername", "value": "andres.tester" },
+    { "key": "seedUserPassword", "value": "TestBlog2026!" },
+    { "key": "adminUsername", "value": "admin" },
+    { "key": "adminPassword", "value": "AdminTest123!" },
+    { "key": "seedPublicacionId", "value": "9001" }
+  ],
+  "item": [
+    {
+      "name": "CP-01 Autenticacion y Registro de Usuarios",
+      "item": [
+        {
+          "name": "CP-01.1 Crear usuario ficticio valido (POST /api/usuarios/crear)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.collectionVariables.set('dynUsername', 'qa_user_' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 Created al registrar usuario valido', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Contrato JSON completo del usuario registrado', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('object');",
+                  "  pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.username).to.eql(pm.collectionVariables.get('dynUsername'));",
+                  "  pm.expect(body.activo).to.eql(true);",
+                  "  pm.expect(body.edad).to.eql(23);",
+                  "  pm.collectionVariables.set('createdUserId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{dynUsername}}\",\n  \"contraseña\": \"ClaveQa2026!\",\n  \"nombre\": \"Usuario\",\n  \"apellido\": \"Newman\",\n  \"descripcion\": \"Perfil creado automaticamente desde Newman CP-01\",\n  \"edad\": 23\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/crear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "crear"]
+            }
+          }
+        },
+        {
+          "name": "CP-01.2 Rechazar registro con edad menor a 18 (POST /api/usuarios/crear)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request para edad invalida', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Mensaje de error indica edad invalida', function () {",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.include('edad');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"menor_edad_test\",\n  \"contraseña\": \"ClaveQa2026!\",\n  \"nombre\": \"Menor\",\n  \"apellido\": \"Invalido\",\n  \"descripcion\": \"Prueba negativa de edad\",\n  \"edad\": 16\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/crear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "crear"]
+            }
+          }
+        },
+        {
+          "name": "CP-01.3 Login usuario ficticio valido (POST /api/auth/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al autenticar usuario ficticio', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Retorna identidad esperada del usuario semilla', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.variables.get('seedUserId'));",
+                  "  pm.expect(body.username).to.eql(pm.variables.get('seedUsername'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{seedUsername}}\",\n  \"contraseña\": \"{{seedUserPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "CP-01.4 Login administrador ficticio (POST /api/auth/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al autenticar administrador ficticio', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Retorna objeto Administrador activo', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.username).to.eql('admin');",
+                  "  pm.expect(body.activo).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"contraseña\": \"{{adminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "CP-01.5 Rechazar login con password incorrecto (POST /api/auth/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request para credenciales invalidas', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{seedUsername}}\",\n  \"contraseña\": \"ClaveIncorrecta999\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP-02 Gestion y Consulta de Anuncios",
+      "item": [
+        {
+          "name": "CP-02.1 Crear anuncio valido (POST /api/anuncio/crear)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('dynAnuncioTitulo', 'Anuncio Newman CP-02 ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 Created al crear anuncio valido', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Contrato de anuncio creado contiene id, titulo y contenido', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.be.a('number');",
+                  "  pm.expect(body.titulo).to.eql(pm.collectionVariables.get('dynAnuncioTitulo'));",
+                  "  pm.expect(body.contenido).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.fechaCreacion).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('createdAnuncioId', String(body.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{dynAnuncioTitulo}}\",\n  \"contenido\": \"Contenido de prueba ejecutado via Newman para CP-02.\",\n  \"autorId\": \"admin-test-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/anuncio/crear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "anuncio", "crear"]
+            }
+          }
+        },
+        {
+          "name": "CP-02.2 Rechazar anuncio con titulo vacio (POST /api/anuncio/crear)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400 Bad Request cuando titulo esta vacio', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Error explica campo obligatorio', function () {",
+                  "  pm.expect(pm.response.text().toLowerCase()).to.include('obligatorio');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"   \",\n  \"contenido\": \"Contenido sin titulo debe fallar\",\n  \"autorId\": \"admin-test-001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/anuncio/crear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "anuncio", "crear"]
+            }
+          }
+        },
+        {
+          "name": "CP-02.3 Consultar anuncio activo (GET /api/anuncio)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al consultar anuncio activo', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('El anuncio activo corresponde al recien creado', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(String(body.id)).to.eql(pm.collectionVariables.get('createdAnuncioId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/anuncio",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "anuncio"]
+            }
+          }
+        },
+        {
+          "name": "CP-02.4 Consultar anuncio por ID (GET /api/anuncio/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al consultar anuncio por ID', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Titulo del anuncio coincide con el creado', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.titulo).to.eql(pm.collectionVariables.get('dynAnuncioTitulo'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/anuncio/{{createdAnuncioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "anuncio", "{{createdAnuncioId}}"]
+            }
+          }
+        },
+        {
+          "name": "CP-02.5 Anuncio inexistente devuelve 404 (GET /api/anuncio/99999999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404 Not Found cuando ID no existe', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/anuncio/99999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "anuncio", "99999999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP-03 y CP-04 Publicaciones y Comentarios",
+      "item": [
+        {
+          "name": "CP-03.1 Crear publicacion valida (POST /api/publicacion/crear)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now() + '_' + Math.floor(Math.random() * 10000);",
+                  "pm.collectionVariables.set('dynPubTitulo', 'Publicacion Newman ' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 Created al crear publicacion', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Contrato de publicacion creada completo', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.be.a('number');",
+                  "  pm.expect(body.titulo).to.eql(pm.collectionVariables.get('dynPubTitulo'));",
+                  "  pm.expect(body.autorId).to.eql(pm.variables.get('seedUserId'));",
+                  "  pm.expect(body.fechaCreacion).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('createdPublicacionId', String(body.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"{{dynPubTitulo}}\",\n  \"contenido\": \"Publicacion generada para validar contrato API de CP-03 y CP-04.\",\n  \"autorId\": \"{{seedUserId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacion/crear",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "publicacion", "crear"]
+            }
+          }
+        },
+        {
+          "name": "CP-04.1 Listar todas las publicaciones (GET /api/publicacion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al listar publicaciones', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Lista es un array y contiene la publicacion creada', function () {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array').and.not.empty;",
+                  "  const targetId = Number(pm.collectionVariables.get('createdPublicacionId'));",
+                  "  pm.expect(list.some(p => p.id === targetId)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacion",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "publicacion"]
+            }
+          }
+        },
+        {
+          "name": "CP-04.2 Abrir publicacion por ID (GET /api/publicacion/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al abrir detalle de publicacion', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Detalle presenta todos los campos requeridos', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(String(body.id)).to.eql(pm.collectionVariables.get('createdPublicacionId'));",
+                  "  pm.expect(body.titulo).to.eql(pm.collectionVariables.get('dynPubTitulo'));",
+                  "  pm.expect(body.contenido).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.autorId).to.eql(pm.variables.get('seedUserId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/publicacion/{{createdPublicacionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "publicacion", "{{createdPublicacionId}}"]
+            }
+          }
+        },
+        {
+          "name": "CP-03.2 Agregar comentario a publicacion (POST /api/comentariospublicacion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201 Created al agregar comentario', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Comentario asociado a publicacionId correcto', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.be.a('number');",
+                  "  pm.expect(String(body.publicacionId)).to.eql(pm.collectionVariables.get('createdPublicacionId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenido\": \"Comentario automatizado desde Newman para verificar CP-03/CP-04.\",\n  \"autor\": \"{{seedUserId}}\",\n  \"publicacionId\": {{createdPublicacionId}},\n  \"fechaCreacion\": \"2026-12-05T15:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/comentariospublicacion",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "comentariospublicacion"]
+            }
+          }
+        },
+        {
+          "name": "CP-04.3 Consultar comentarios de publicacion (GET /api/comentariospublicacion/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al listar comentarios de la publicacion', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Lista de comentarios incluye el comentario creado', function () {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array').and.not.empty;",
+                  "  pm.expect(list[0].contenido).to.include('Newman');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/comentariospublicacion/{{createdPublicacionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "comentariospublicacion", "{{createdPublicacionId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CP-05 Consulta de Perfiles de Usuario",
+      "item": [
+        {
+          "name": "CP-05.1 Listar perfiles de usuario (GET /api/usuarios)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al listar usuarios', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Incluye perfiles ficticios semilla y creado en CP-01', function () {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an('array').and.not.empty;",
+                  "  pm.expect(list.some(u => u.id === pm.variables.get('seedUserId'))).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios"]
+            }
+          }
+        },
+        {
+          "name": "CP-05.2 Consultar perfil semilla por ID (GET /api/usuarios/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al consultar perfil por ID', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Perfil contiene campos de la ERS (username, nombre, apellido, descripcion, edad)', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.variables.get('seedUserId'));",
+                  "  pm.expect(body.username).to.eql(pm.variables.get('seedUsername'));",
+                  "  pm.expect(body.nombre).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.apellido).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.descripcion).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.edad).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{seedUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "{{seedUserId}}"]
+            }
+          }
+        },
+        {
+          "name": "CP-05.3 Consultar perfil dinamico creado en CP-01 (GET /api/usuarios/:createdUserId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200 OK al consultar perfil dinamico', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Username coincide con usuario creado en CP-01.1', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('createdUserId'));",
+                  "  pm.expect(body.username).to.eql(pm.collectionVariables.get('dynUsername'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/{{createdUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "{{createdUserId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

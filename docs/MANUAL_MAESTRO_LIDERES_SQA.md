@@ -134,6 +134,21 @@ Tu trabajo es convertir los requisitos y los **8 hallazgos de código de Fase 1 
    git commit -m "KAN-60 Agregar pruebas dinamicas para ..."
    git push origin main
    ```
+6. **Levantar el entorno de pruebas aislado con datos ficticios y ejecutar Newman (`KAN-81` y `KAN-82`):**
+   - **Entorno completo (Vue `:8081` + Spring Boot `:8080` con perfil `testenv`):**
+     ```powershell
+     .\scripts\start-test-env.ps1 -ResetData
+     ```
+     - Abre `http://localhost:8081/autenticacion` en tu navegador.
+     - Datos aislados en `backend/target/env-sistema-data/` *(nunca toca `backend/data/*.json`)*.
+     - **Cuenta Admin (`CP-02` anuncios):** usuario `admin` / clave `AdminTest123!`
+     - **Cuentas Usuario ficticias (`CP-04`, `CP-05`):** `andres.tester` / `TestBlog2026!` y `maria.ficticia` / `TestBlog2026!` *(también puedes crear más en `/registro`)*.
+   - **Suite Newman de contratos API (`CP-01`..`CP-05` para `KAN-81`):**
+     ```powershell
+     .\scripts\run-newman.ps1
+     ```
+     - Genera los reportes `backend/target/newman-reports/newman-junit.xml` y `newman-report.json`.
+     - También se ejecuta automáticamente en GitHub Actions y deja descargable el artefacto **`sqa-newman-reports`**.
 
 ---
 

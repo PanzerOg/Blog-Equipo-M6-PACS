@@ -125,6 +125,76 @@ jobs:
         continue-on-error: true
         run: npm run lint
 
+  newman-integracion-api:
+    name: API - Contratos Newman (CP-01..CP-05)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v5
+
+      - name: Configurar JDK 17 y cache Maven
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'maven'
+          cache-dependency-path: 'backend/pom.xml'
+
+      - name: Configurar Node.js 20 para Newman
+        uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+
+      - name: Inicializar datos ficticios aislados (testenv)
+        run: python3 scripts/seed_test_env.py --reset
+
+      - name: Empaquetar y levantar Spring Boot en perfil aislado testenv
+        working-directory: backend
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B package -DskipTests
+          nohup java -jar target/*.jar --spring.profiles.active=testenv > target/testenv-server.log 2>&1 &
+          echo "TESTENV_PID=$!" >> "$GITHUB_ENV"
+
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:8080/api/anuncio >/dev/null; then
+              echo "Backend testenv listo."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "El backend testenv no respondio a tiempo:"
+          cat target/testenv-server.log || true
+          exit 1
+
+      - name: Ejecutar suite Newman (KAN-80 / KAN-81)
+        run: |
+          mkdir -p backend/target/newman-reports
+          npx --yes newman run tests/newman/the-blog-api.postman_collection.json \
+            -e tests/newman/local-testenv.postman_environment.json \
+            -r cli,junit,json \
+            --reporter-junit-export backend/target/newman-reports/newman-junit.xml \
+            --reporter-json-export backend/target/newman-reports/newman-report.json
+
+      - name: Detener Spring Boot testenv
+        if: always()
+        run: |
+          if [ -n "${TESTENV_PID:-}" ]; then
+            kill "$TESTENV_PID" 2>/dev/null || true
+          fi
+
+      - name: Subir reportes Newman de contratos API
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sqa-newman-reports
+          path: |
+            backend/target/newman-reports
+            backend/target/testenv-server.log
+          if-no-files-found: warn
+
   publicar-monitor-vivo:
     name: Publicar Monitor en Tiempo Real (PostgreSQL + Pages)
     needs: [ backend-pruebas-sqa, frontend-validacion ]
