@@ -152,6 +152,29 @@ CREATE TABLE IF NOT EXISTS public.quality_governance_snapshots (
     captured_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 7. Resultados de Super Auditoria Multiagente por Estandar (SQA-R-09 / KAN-83)
+CREATE TABLE IF NOT EXISTS public.multiagent_audit_results (
+    instrument_code TEXT PRIMARY KEY,
+    audit_doc_code TEXT NOT NULL DEFAULT 'SQA-R-09',
+    jira_issue_key TEXT NOT NULL DEFAULT 'KAN-83',
+    standard_name TEXT NOT NULL,
+    items_passed INTEGER NOT NULL DEFAULT 0,
+    items_total INTEGER NOT NULL DEFAULT 0,
+    compliance_pct NUMERIC(5, 2) NOT NULL DEFAULT 0.00,
+    compliance_level TEXT NOT NULL,
+    verdict TEXT NOT NULL,
+    icm_pct NUMERIC(5, 2) NOT NULL DEFAULT 0.00,
+    kappa_cohen NUMERIC(5, 3),
+    tit_pct NUMERIC(5, 2) NOT NULL DEFAULT 0.00,
+    trap_items_count INTEGER NOT NULL DEFAULT 0,
+    teh_pct NUMERIC(5, 2) NOT NULL DEFAULT 0.00,
+    escalated_count INTEGER NOT NULL DEFAULT 0,
+    auditor_a TEXT NOT NULL DEFAULT 'Gemini 4 Neon',
+    auditor_b TEXT NOT NULL DEFAULT 'Claude Opus 5.5',
+    hitl_auditor TEXT NOT NULL DEFAULT 'Rebeca López (Escriba y Auditora)',
+    executed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- =============================================================================
 -- VISTAS DE SOLO LECTURA PARA MONITOR WEB Y AUDITORÍA (security_invoker = true)
 -- =============================================================================
@@ -249,6 +272,7 @@ ALTER TABLE public.test_failures ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.jacoco_coverage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.jira_issues ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.quality_governance_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.multiagent_audit_results ENABLE ROW LEVEL SECURITY;
 
 -- Revocar cualquier permiso de escritura/alteración al lector público y usuarios autenticados
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
@@ -260,6 +284,7 @@ GRANT SELECT ON
     public.jacoco_coverage,
     public.jira_issues,
     public.quality_governance_snapshots,
+    public.multiagent_audit_results,
     public.v_monitor_tiempo_real,
     public.v_trazabilidad_fallas_defectos
 TO anon, authenticated;
@@ -288,6 +313,10 @@ CREATE POLICY "Lectura publica solo SELECT jira_issues"
 DROP POLICY IF EXISTS "Lectura publica solo SELECT quality_governance_snapshots" ON public.quality_governance_snapshots;
 CREATE POLICY "Lectura publica solo SELECT quality_governance_snapshots"
     ON public.quality_governance_snapshots FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "Lectura publica solo SELECT multiagent_audit_results" ON public.multiagent_audit_results;
+CREATE POLICY "Lectura publica solo SELECT multiagent_audit_results"
+    ON public.multiagent_audit_results FOR SELECT TO anon, authenticated USING (true);
 
 -- =============================================================================
 -- OPCIONAL (Para despliegue alternativo en PostgreSQL puro / Neon fuera de Supabase):

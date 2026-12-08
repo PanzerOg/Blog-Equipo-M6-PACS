@@ -221,6 +221,7 @@
     <nav class="links-bar" aria-label="Accesos del Ecosistema SQA">
       <a class="btn-link" href="https://sqa-team-m6.atlassian.net/jira/software/projects/KAN/boards" target="_blank" rel="noopener">Tablero Jira (KAN)</a>
       <a class="btn-link" href="https://sqa-team-m6.atlassian.net/wiki/spaces/ASEGURAMIE/pages/6717610" target="_blank" rel="noopener">Confluence Hub (Ecosistema)</a>
+      <a class="btn-link" href="https://sqa-team-m6.atlassian.net/wiki/spaces/ASEGURAMIE/pages/23461889/09.+Informe+de+auditoria" target="_blank" rel="noopener">09. Informe de auditoria (SQA-R-09)</a>
       <a class="btn-link" href="https://github.com/PanzerOg/Blog-Equipo-M6-PACS/blob/main/database/schema_sqa_supabase.sql" target="_blank" rel="noopener">Esquema PostgreSQL (RLS Caja Negra)</a>
       <a class="btn-link" href="https://docs.google.com/spreadsheets/d/1J43xxO0YiiuszPSXeSoiPlpE4fHGS6JPRqDo9Q19mVU/edit" target="_blank" rel="noopener">Archivo Historico Sheets (Fase 1 · Solo Lectura)</a>
       <a class="btn-link" href="https://github.com/PanzerOg/Blog-Equipo-M6-PACS/actions" target="_blank" rel="noopener">GitHub Actions CI</a>
@@ -293,7 +294,7 @@
         <div class="card" style="background: rgba(30, 41, 59, 0.45);">
           <div class="kpi-label">Tasa de Rechazo de IA</div>
           <div class="kpi-value" id="kpiIaRechazo">--%</div>
-          <div class="kpi-sub">Auditoria ISO/IEC 25059</div>
+          <div class="kpi-sub" id="kpiIaRechazoDetail">Auditoria ISO/IEC 25059</div>
         </div>
       </div>
     </section>
@@ -369,6 +370,59 @@
           <tbody id="processesBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <div class="section-title">
+        <span>Super Auditoria Multiagente &amp; Gobernanza IA — Informe SQA-R-09 (KAN-83)</span>
+        <span class="section-subtitle" id="auditSourceBadge">Cargando resultados de auditoria...</span>
+      </div>
+      <div class="grid-kpis" style="margin-bottom: 14px;">
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Concordancia Global (ICM)</div>
+          <div class="kpi-value" id="auditIcm">--%</div>
+          <div class="kpi-sub" id="auditIcmSub">Mesa multiagente (n = 25)</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Kappa de Cohen (&kappa;)</div>
+          <div class="kpi-value" id="auditKappa">--</div>
+          <div class="kpi-sub" id="auditKappaSub">Concordancia corregida por azar</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Citas No Ancladas (TCNA)</div>
+          <div class="kpi-value" id="auditTcna">--%</div>
+          <div class="kpi-sub" id="auditTcnaSub">0/116 citas</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Inconsistencia Trampa (TIT)</div>
+          <div class="kpi-value" id="auditTit">--%</div>
+          <div class="kpi-sub" id="auditTitSub">0/8 items trampa</div>
+        </div>
+        <div class="card" style="background: rgba(30, 41, 59, 0.45);">
+          <div class="kpi-label">Escalado HITL (TEH)</div>
+          <div class="kpi-value" id="auditTeh">--%</div>
+          <div class="kpi-sub" id="auditTehSub">3/25 adjudicados</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Instrumento</th>
+              <th>Estandar</th>
+              <th>Cumplimiento</th>
+              <th>Nivel</th>
+              <th>Dictamen</th>
+              <th>ICM</th>
+              <th>Kappa (&kappa;)</th>
+              <th>TIT</th>
+              <th>Escalado (TEH)</th>
+            </tr>
+          </thead>
+          <tbody id="auditInstrumentsBody"></tbody>
+        </table>
+      </div>
+      <div id="auditAiMatrixSummary" style="margin-top: 12px; font-size: 0.84rem; color: var(--muted);"></div>
     </section>
 
     <section class="card" style="margin-bottom: 20px;">
@@ -486,6 +540,94 @@
       ]
     };
 
+    const SEED_AUDIT_SQA_R09 = {
+      audit_doc_code: "SQA-R-09",
+      jira_issue_key: "KAN-83",
+      confluence_url: "https://sqa-team-m6.atlassian.net/wiki/spaces/ASEGURAMIE/pages/23461889/09.+Informe+de+auditoria",
+      executed_at: "2026-12-07T19:11:00-04:00",
+      hitl_auditor: "Rebeca Lopez (Escriba y Auditora)",
+      auditor_a: "Gemini 4 Neon",
+      auditor_b: "Claude Opus 5.5",
+      n_items: 25,
+      icm_pct: 88.0,
+      kappa_cohen: 0.719,
+      tcna_pct: 0.0,
+      tcna_detail: "0/116",
+      tit_pct: 0.0,
+      tit_detail: "0/8",
+      teh_pct: 12.0,
+      teh_detail: "3/25",
+      ai_proposals_total: 5,
+      ai_accepted_count: 2,
+      ai_adjusted_count: 3,
+      ai_rejected_count: 0,
+      ai_rejection_rate_pct: 0.0,
+      ai_adjustment_rate_pct: 60.0,
+      escalated_items: ["PRO.PAC.07", "DOC.15289.02", "IA.ROB.01"],
+      instruments: [
+        {
+          instrument_code: "INST-01-IEEE730-PACS",
+          standard_name: "IEEE Std 730-2014",
+          items_passed: 6,
+          items_total: 7,
+          compliance_pct: 85.7,
+          compliance_level: "Aceptable",
+          verdict: "CONFORME_CON_OBSERVACIONES",
+          icm_pct: 85.7,
+          kappa_cohen: 0.00,
+          tit_pct: 0.0,
+          trap_items_count: 2,
+          teh_pct: 14.3,
+          escalated_count: 1
+        },
+        {
+          instrument_code: "INST-02-ISO15289-DOC",
+          standard_name: "ISO/IEC/IEEE 15289:2019",
+          items_passed: 2,
+          items_total: 6,
+          compliance_pct: 33.3,
+          compliance_level: "Critico",
+          verdict: "NO_CONFORME",
+          icm_pct: 83.3,
+          kappa_cohen: 0.67,
+          tit_pct: 0.0,
+          trap_items_count: 2,
+          teh_pct: 16.7,
+          escalated_count: 1
+        },
+        {
+          instrument_code: "INST-03-ISO25010-PRUEBAS",
+          standard_name: "ISO/IEC 25010:2023 x ISO/IEC/IEEE 29119-3/4",
+          items_passed: 3,
+          items_total: 6,
+          compliance_pct: 50.0,
+          compliance_level: "Deficiente",
+          verdict: "NO_CONFORME_PARCIAL",
+          icm_pct: 100.0,
+          kappa_cohen: 1.00,
+          tit_pct: 0.0,
+          trap_items_count: 2,
+          teh_pct: 0.0,
+          escalated_count: 0
+        },
+        {
+          instrument_code: "INST-04-ISO25059-IA",
+          standard_name: "ISO/IEC 25059:2023",
+          items_passed: 5,
+          items_total: 6,
+          compliance_pct: 83.3,
+          compliance_level: "Aceptable",
+          verdict: "CONFORME_CON_OBSERVACIONES",
+          icm_pct: 83.3,
+          kappa_cohen: 0.00,
+          tit_pct: 0.0,
+          trap_items_count: 2,
+          teh_pct: 16.7,
+          escalated_count: 1
+        }
+      ]
+    };
+
     let coverageChartInstance = null;
     let categoryChartInstance = null;
     let pacsChartInstance = null;
@@ -540,7 +682,7 @@
         { p: "2. Ejecucion", l: "Andres Cardozo (Lider Funcional)", m: "Disparo automatico @Tag unitaria / integracion / categoria", e: `Backend CI: ${latest.backend_status || "--"}`, s: (latest.backend_status || "N/D").toUpperCase(), c: latest.backend_status === "success" ? "gate-VERDE" : "gate-ROJO" },
         { p: "3. Direccion", l: "Gabriel Lopez & Jose Montes de Oca", m: "Notificaciones Discord enriquecidas + commits trazados KAN", e: `Commit ${latest.commit_short || "--"}`, s: gate, c: gateClass },
         { p: "4. Monitoreo", l: "Jose Montes de Oca (Lider DevOp)", m: "Colector Python + PostgreSQL RLS (Caja Negra) + gh-pages", e: "v_monitor_tiempo_real", s: "EN LINEA", c: "gate-VERDE" },
-        { p: "5. Control", l: "Rebeca Lopez (Escriba-Auditora)", m: "Semaforo SQA + Registro inmutable de fallas en BD + Artifacts", e: `Pass Rate ${fmtNum(latest.pass_rate_pct, "%")}`, s: gate, c: gateClass },
+        { p: "5. Control", l: "Rebeca Lopez (Escriba-Auditora)", m: "Semaforo SQA + Super Auditoria SQA-R-09 (ICM 88% · k 0.719)", e: `Pass Rate ${fmtNum(latest.pass_rate_pct, "%")} · TEH 12%`, s: gate, c: gateClass },
         { p: "6. Evaluacion", l: "Nahomi Abella (Lider de Metricas)", m: "Tendencia ISO/IEC 25010 (Completitud/Correccion/Pertinencia)", e: `Lineas JaCoCo ${fmtNum(cov, "%")}`, s: cov >= 30 ? "CONFORME" : "ALERTA", c: cov >= 30 ? "gate-VERDE" : "gate-AMARILLO" }
       ];
 
@@ -595,6 +737,116 @@
         jira_defects_total_count: row.jira_defects_total_count,
         suites: row.suites || []
       };
+    }
+
+    function auditBadgeClass(level) {
+      const norm = String(level || "").toLowerCase();
+      if (norm.includes("aceptable") || norm === "conforme") return "gate-VERDE";
+      if (norm.includes("deficiente") || norm.includes("observacion")) return "gate-AMARILLO";
+      return "gate-ROJO";
+    }
+
+    function parseAuditNotes(notesStr) {
+      if (!notesStr || typeof notesStr !== "string") return null;
+      const trimmed = notesStr.trim();
+      if (!trimmed.startsWith("{")) return null;
+      try {
+        return JSON.parse(trimmed);
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function renderGovernanceAndAudit(latest, snapshots, auditRows) {
+      const snaps = Array.isArray(snapshots) ? snapshots : [];
+      const jiraSnap = snaps.find(s => s.snapshot_key === "jira_live_snapshot");
+      const iaAudit = snaps.find(s => s.snapshot_key === "fase2_auditoria_ia");
+
+      const pcrVal = latest?.jira_pcr_pct ?? jiraSnap?.pcr_pct ?? null;
+      const slippageVal = latest?.jira_avg_slippage_days ?? jiraSnap?.avg_slippage_days ?? null;
+
+      if (pcrVal !== null && pcrVal !== undefined) {
+        const pcrNum = Number(pcrVal);
+        document.getElementById("kpiPcr").textContent = fmtNum(pcrNum, "%");
+        document.getElementById("kpiPcrEstado").textContent = pcrNum >= 80 ? "Estado: Conforme (>= 80%)" : "Estado: En seguimiento (< 80%)";
+        pacsChartState.pcr = pcrNum;
+      } else {
+        document.getElementById("kpiPcr").textContent = "Pend. sync";
+        document.getElementById("kpiPcrEstado").textContent = "Meta PACS: >= 80%";
+        pacsChartState.pcr = 0;
+      }
+
+      if (slippageVal !== null && slippageVal !== undefined) {
+        const slipNum = Number(slippageVal);
+        document.getElementById("kpiSlippage").textContent = fmtNum(slipNum, " d");
+        document.getElementById("kpiSlippageEstado").textContent = slipNum <= 0 ? "Estado: En tiempo (<= 0 d)" : "Estado: Desviacion positiva (> 0 d)";
+      } else {
+        document.getElementById("kpiSlippage").textContent = "N/D";
+        document.getElementById("kpiSlippageEstado").textContent = "Meta PACS: <= 0 dias";
+      }
+
+      const parsedAudit = parseAuditNotes(iaAudit?.notes) || SEED_AUDIT_SQA_R09;
+      const hasLiveAuditSnap = Boolean(iaAudit && (Number(iaAudit.ai_proposals_total || 0) > 0 || iaAudit.ai_rejection_rate_pct !== null));
+
+      const iaTotal = hasLiveAuditSnap ? Number(iaAudit.ai_proposals_total ?? SEED_AUDIT_SQA_R09.ai_proposals_total) : SEED_AUDIT_SQA_R09.ai_proposals_total;
+      const iaAccepted = hasLiveAuditSnap ? Number(iaAudit.ai_accepted_count ?? SEED_AUDIT_SQA_R09.ai_accepted_count) : SEED_AUDIT_SQA_R09.ai_accepted_count;
+      const iaAdjusted = hasLiveAuditSnap ? Number(iaAudit.ai_adjusted_count ?? SEED_AUDIT_SQA_R09.ai_adjusted_count) : SEED_AUDIT_SQA_R09.ai_adjusted_count;
+      const iaRejected = hasLiveAuditSnap ? Number(iaAudit.ai_rejected_count ?? SEED_AUDIT_SQA_R09.ai_rejected_count) : SEED_AUDIT_SQA_R09.ai_rejected_count;
+      const iaRejRate = hasLiveAuditSnap && iaAudit.ai_rejection_rate_pct !== null && iaAudit.ai_rejection_rate_pct !== undefined
+        ? Number(iaAudit.ai_rejection_rate_pct)
+        : SEED_AUDIT_SQA_R09.ai_rejection_rate_pct;
+      const iaAdjRate = iaTotal > 0 ? Math.round((iaAdjusted / iaTotal) * 1000) / 10 : (parsedAudit.ai_adjustment_rate_pct ?? SEED_AUDIT_SQA_R09.ai_adjustment_rate_pct);
+
+      document.getElementById("kpiIaRechazo").textContent = `${iaRejRate.toFixed(1)}%`;
+      document.getElementById("kpiIaRechazoDetail").textContent = `A: ${iaAccepted}/${iaTotal} · AJ: ${iaAdjusted}/${iaTotal} (${iaAdjRate.toFixed(1)}%) · R: ${iaRejected}/${iaTotal}`;
+      pacsChartState.iaRechazo = iaRejRate;
+      renderPacsChart();
+
+      const hasDedicatedTable = Array.isArray(auditRows) && auditRows.length > 0;
+      const instruments = hasDedicatedTable
+        ? auditRows
+        : (Array.isArray(parsedAudit.instruments) && parsedAudit.instruments.length > 0 ? parsedAudit.instruments : SEED_AUDIT_SQA_R09.instruments);
+
+      let sourceTag = "Respaldo local SQA-R-09";
+      if (hasDedicatedTable) {
+        sourceTag = "PostgreSQL RLS (multiagent_audit_results)";
+      } else if (parseAuditNotes(iaAudit?.notes)) {
+        sourceTag = "PostgreSQL RLS (quality_governance_snapshots)";
+      }
+      document.getElementById("auditSourceBadge").textContent = `${sourceTag} · HITL: ${parsedAudit.hitl_auditor || SEED_AUDIT_SQA_R09.hitl_auditor}`;
+
+      document.getElementById("auditIcm").textContent = `${Number(parsedAudit.icm_pct ?? SEED_AUDIT_SQA_R09.icm_pct).toFixed(1)}%`;
+      document.getElementById("auditIcmSub").textContent = `Mesa multiagente (n = ${parsedAudit.n_items ?? SEED_AUDIT_SQA_R09.n_items})`;
+      document.getElementById("auditKappa").textContent = Number(parsedAudit.kappa_cohen ?? SEED_AUDIT_SQA_R09.kappa_cohen).toFixed(3);
+      document.getElementById("auditKappaSub").textContent = `${parsedAudit.auditor_a || "Auditor A"} vs ${parsedAudit.auditor_b || "Auditor B"}`;
+      document.getElementById("auditTcna").textContent = `${Number(parsedAudit.tcna_pct ?? SEED_AUDIT_SQA_R09.tcna_pct).toFixed(1)}%`;
+      document.getElementById("auditTcnaSub").textContent = `${parsedAudit.tcna_detail || SEED_AUDIT_SQA_R09.tcna_detail} citas verificadas`;
+      document.getElementById("auditTit").textContent = `${Number(parsedAudit.tit_pct ?? SEED_AUDIT_SQA_R09.tit_pct).toFixed(1)}%`;
+      document.getElementById("auditTitSub").textContent = `${parsedAudit.tit_detail || SEED_AUDIT_SQA_R09.tit_detail} items trampa`;
+      document.getElementById("auditTeh").textContent = `${Number(parsedAudit.teh_pct ?? SEED_AUDIT_SQA_R09.teh_pct).toFixed(1)}%`;
+      document.getElementById("auditTehSub").textContent = `${parsedAudit.teh_detail || SEED_AUDIT_SQA_R09.teh_detail} adjudicados HITL`;
+
+      document.getElementById("auditInstrumentsBody").innerHTML = instruments.map(inst => `
+        <tr>
+          <td><code>${escapeHtml(inst.instrument_code)}</code></td>
+          <td>${escapeHtml(inst.standard_name)}</td>
+          <td><strong>${Number(inst.compliance_pct).toFixed(1)}%</strong> (${Number(inst.items_passed)}/${Number(inst.items_total)})</td>
+          <td><span class="badge ${auditBadgeClass(inst.compliance_level)}">${escapeHtml(inst.compliance_level)}</span></td>
+          <td><code>${escapeHtml(inst.verdict)}</code></td>
+          <td>${Number(inst.icm_pct).toFixed(1)}%</td>
+          <td>${Number(inst.kappa_cohen).toFixed(2)}</td>
+          <td>${Number(inst.tit_pct).toFixed(1)}% (n=${Number(inst.trap_items_count)})</td>
+          <td>${Number(inst.teh_pct).toFixed(1)}% (${Number(inst.escalated_count)}/${Number(inst.items_total)})</td>
+        </tr>
+      `).join("");
+
+      const escalatedList = Array.isArray(parsedAudit.escalated_items) ? parsedAudit.escalated_items.join(", ") : "PRO.PAC.07, DOC.15289.02, IA.ROB.01";
+      const confUrl = parsedAudit.confluence_url || SEED_AUDIT_SQA_R09.confluence_url;
+      document.getElementById("auditAiMatrixSummary").innerHTML =
+        `<strong>Matriz IA (KAN-80 / KAN-83):</strong> Evaluadas <code>N=${iaTotal}</code> · Aceptadas <code>A=${iaAccepted} (${iaTotal > 0 ? ((iaAccepted / iaTotal) * 100).toFixed(1) : "0.0"}%)</code> · Ajustadas <code>AJ=${iaAdjusted} (${iaAdjRate.toFixed(1)}%)</code> · Rechazadas <code>R=${iaRejected} (${iaRejRate.toFixed(1)}%)</code> · ` +
+        `<strong>Escalados HITL:</strong> <code>${escapeHtml(escalatedList)}</code> (nota: &kappa;=0.00 en INST-01/INST-04 por paradoja de alta prevalencia) · ` +
+        `<a class="inline-link" href="${escapeHtml(confUrl)}" target="_blank" rel="noopener">Ver SQA-R-09</a> · ` +
+        `<a class="inline-link" href="https://sqa-team-m6.atlassian.net/browse/KAN-83" target="_blank" rel="noopener">KAN-83</a>`;
     }
 
     function renderTraceability(failures, jiraDefects, snapshots) {
@@ -867,7 +1119,10 @@
       document.getElementById("kpiUnitDensity").textContent = (unitDefects / unitClasses).toFixed(2);
 
       const totalTimeSec = (latest.suites || []).reduce((acc, s) => acc + Number(s.time_sec || 0), 0);
-      document.getElementById("kpiLeadTime").textContent = `${totalTimeSec.toFixed(1)} s`;
+      const leadDisplay = (latest.lead_time_sec !== null && latest.lead_time_sec !== undefined)
+        ? `${Number(latest.lead_time_sec).toFixed(0)} s`
+        : `${totalTimeSec.toFixed(1)} s`;
+      document.getElementById("kpiLeadTime").textContent = leadDisplay;
 
       pacsChartState.lineCov = Number(latest.line_coverage_pct || 0);
       const intTotal = Number(cat.integracion?.total || 0);
@@ -912,6 +1167,7 @@
 
       renderCharts(runs);
       renderPacsChart();
+      return latest;
     }
 
     const SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vREOwf__FatPDXslyjLprCCDXLyOfAjOXyvuZMRSPBD2SjzCCG4_PCCkeZdRJr5gh7D5FVx8n5SL1_U/pub?gid=521629429&single=true&output=csv";
@@ -986,11 +1242,12 @@
         if (cfgRes.ok) {
           const cfg = await cfgRes.json();
           if (cfg && cfg.supabase_url && cfg.supabase_anon_key) {
-            const [monitorRows, failureRows, defectRows, snapRows] = await Promise.all([
+            const [monitorRows, failureRows, defectRows, snapRows, auditRows] = await Promise.all([
               fetchSupabase(cfg, "v_monitor_tiempo_real?order=timestamp_utc.asc&limit=50"),
               fetchSupabase(cfg, "v_trazabilidad_fallas_defectos?order=detected_at.desc&limit=30"),
               fetchSupabase(cfg, "jira_issues?is_defect=eq.true&order=issue_key.asc&limit=50"),
-              fetchSupabase(cfg, "quality_governance_snapshots?order=captured_at.desc&limit=5")
+              fetchSupabase(cfg, "quality_governance_snapshots?order=captured_at.desc&limit=10"),
+              fetchSupabase(cfg, "multiagent_audit_results?order=instrument_code.asc").catch(() => [])
             ]);
             if (Array.isArray(monitorRows) && monitorRows.length > 0) {
               const runs = monitorRows.map(normalizeDbRun);
@@ -1024,6 +1281,7 @@
                 } catch (_ignore) {}
               }
               renderDashboard({ runs }, manual ? "En vivo (PostgreSQL RLS · actualizado)" : "En vivo (PostgreSQL RLS · Solo Lectura)");
+              renderGovernanceAndAudit(latestRunId, snapRows, auditRows);
               renderTraceability(failureRows, defectRows, snapRows);
               return;
             }
@@ -1037,10 +1295,12 @@
         const res = await fetch(`./data/metrics-history.json?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        renderDashboard(data, manual ? "Respaldo JSON (actualizado)" : "Respaldo JSON (gh-pages)");
+        const fallbackLatest = renderDashboard(data, manual ? "Respaldo JSON (actualizado)" : "Respaldo JSON (gh-pages)");
+        renderGovernanceAndAudit(fallbackLatest, [], []);
         renderTraceability([], [], []);
       } catch (_err) {
-        renderDashboard(SEED_HISTORY, "Modo offline / Seed local");
+        const seedLatest = renderDashboard(SEED_HISTORY, "Modo offline / Seed local");
+        renderGovernanceAndAudit(seedLatest, [], []);
         renderTraceability([], [], []);
       }
       loadSheetsMetrics();

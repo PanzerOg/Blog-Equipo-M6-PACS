@@ -250,6 +250,7 @@ jobs:
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
         run: |
           python3 scripts/sync_jira_metrics.py
+          python3 scripts/seed_fase1_governance.py
           python3 scripts/push_to_database.py --input final-sqa-metrics.json
 
       - name: Publicar Monitor Web en rama gh-pages
