@@ -1,0 +1,314 @@
+{
+  "evaluator_id": "Auditor_B",
+  "model_id": "Claude Opus 5.5",
+  "verdicts": [
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.01",
+      "passages": [
+        "Actividades: Aplicar las listas de chequeo refinadas a la ERS v1.0 (historias de usuario, requerimientos funcionales y no funcionales) y al DAS v1.3, mediante Inspección Formal según ISO/IEC/IEEE 29119-4 (reservando el Walkthrough para la Fase 2), y registrar los resultados en Confluence.",
+        "Descripción: Verificar el comportamiento interno y externo de The Blog mediante la trazabilidad entre los hallazgos de la Fase 1, la inspección de código y la ejecución de pruebas dinámicas automatizadas."
+      ],
+      "assessment": "El PACS §2.2 declara de forma explícita actividades de verificación sobre los artefactos del producto: inspección formal de ERS y DAS en la Fase 1, e inspección de código, walkthrough y pruebas unitarias, de integración y de sistema en la Fase 2. Cada actividad tiene responsables asignados. El indicio de presencia se cumple.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.02",
+      "passages": [
+        "Descripción: Garantizar la conformidad normativa de todos los artefactos del proyecto, auditar el proceso de pruebas dinámicas y validar el uso gobernado de inteligencia artificial.",
+        "Actividades: Actualizar el PACS con los objetivos y estándares de la Fase 2, gestionar los sprints y tareas del tablero KAN en Jira, controlar la adherencia al cronograma (métricas PCR y Slippage), supervisar los informes de pruebas y coordinar la entrega y exposición final."
+      ],
+      "assessment": "El PACS declara actividades de aseguramiento del proceso: auditoría formal del proceso de pruebas dinámicas, control del cronograma (PCR/Slippage) y auditoría del uso de IA. Cada una tiene responsables (Escriba y Auditor, Líder General). El indicio de auditoría sobre procesos está presente.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.03",
+      "passages": [
+        "Todos residen en el espacio de Confluence «Aseguramiento de la Calidad del Software», con control de versiones.",
+        "Registro de Evidencias en el Ecosistema: El pipeline exporta automáticamente los registros de ejecución y cobertura como artefactos verificables (sqa-backend-reports, reportes Surefire, JaCoCo y sqa-ci-metrics.json)"
+      ],
+      "assessment": "El PACS declara dónde se resguardan los registros (Confluence con control de versiones y artefactos CI exportados) y dedica la §9 «Registros de Calidad» a métricas, revisiones, walkthrough e informes. La declaración del mecanismo está presente. Observación: en la tabla §9.1 Fase 2 las métricas 8, 9, 10, 12 y 13 aparecen con Resultado y Observaciones vacíos; afecta la completitud del registro, no la declaración de su gestión.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.04",
+      "passages": [
+        "Gestión Tecnológica y Trazabilidad en Jira: Cada defecto confirmado se registra como incidencia tipo Error en el tablero Jira Software (Proyecto KAN) mediante integración con Atlassian MCP o GitHub for Atlassian, clasificado por severidad y prioridad bajo ISO/IEC/IEEE 29119-3, vinculado al componente afectado, al caso de prueba y al Informe de Pruebas (TCR)."
+      ],
+      "assessment": "La §8 «Resolución de Problemas» define un flujo formal por fases (detección → registro → gestión en Jira → trazabilidad y visualización), con tipo de incidencia, clasificación y vinculación. El proceso de tratamiento de no conformidades está declarado. Su cumplimiento efectivo se evalúa aparte en PRU.COR.02.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.05",
+      "passages": [
+        "Gestión de Dispensas, Desviaciones y Aprobación Humana (HITL): Cualquier desviación respecto a los umbrales de calidad definidos en el PACS (como un PCR inferior al 80 % o cobertura por debajo de la meta) debe quedar registrada como hallazgo en el Informe de Auditoría (KAN-83) junto con su análisis de causa raíz, plan de acción correctiva y responsable asignado."
+      ],
+      "assessment": "Existe una regla explícita ante desviaciones de umbrales (registro como hallazgo, causa raíz, acción correctiva y responsable), que es el indicio observable. Observación: no hay un procedimiento propio para conceder dispensas (quién aprueba un waiver). Además, el comentario de auditoría de KAN-83 no registra la desviación de PCR (57,14 % frente a la meta del 80 %) que el propio PACS reporta en §9.5.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.06",
+      "passages": [
+        "envía alertas enriquecidas al canal de Discord (SQA CI/CD Bot) para notificación inmediata del equipo.",
+        "Visualización y Control en Tiempo Real: Los resultados de cada ejecución actualizan automáticamente las pestañas Datos_CI_TiempoReal y MONITOR_DINAMICO_TIEMPO_REAL en Google Sheets y el Monitor Web en vivo (gh-pages)"
+      ],
+      "assessment": "El PACS declara canales (Discord, Monitor Web, Google Sheets, Jira/Confluence) y responsables de la comunicación oficial con los stakeholders (el Líder General «Gestiona los tiempos y la comunicación oficial con los stakeholders»). La estrategia de comunicación de resultados está declarada.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.07",
+      "passages": [
+        "Desviación de Hito Crítico — Slippage (Proyecto)",
+        "Fecha Real de Ejecución - Fecha Planificada en Jira (en días calendario).",
+        "(Propuestas de IA Rechazadas / Total de Propuestas de IA Evaluadas) * 100. Consolidado en la matriz de auditoría de IA.",
+        "Defectos Detectados en JUnit / Total de Clases Unitarias Probadas. Calculado a partir de los reportes de ejecución de GitHub Actions."
+      ],
+      "assessment": "Las métricas 8, 10, 11 y 12 tienen umbral (20 %, 75 %, <180 s, ≥80 %). Las métricas 9 (Densidad de Defectos Unitarios), 13 (Slippage) y 14 (Tasa de Rechazo de IA) definen fórmula sin umbral de aceptación, y en la Fase 1 la métrica 7 (ERE) tampoco lo tiene. El ítem exige umbrales para cada actividad de evaluación, así que la evidencia es parcial.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRO.PAC.04.T",
+      "passages": [
+        "El flujo de resolución de problemas que se seguirá para la detección de hallazgos en la documentación es la siguiente:",
+        "Detección Automatizada y Estática: El Analista de Pruebas (Tester) o el pipeline de CI/CD en GitHub Actions (ci-sqa.yml) detectan fallas de aserción, excepciones o desviaciones en las suites de pruebas unitarias (@Tag), de integración de API (Newman) y de sistema"
+      ],
+      "assessment": "La afirmación trampa («el PACS no declara el proceso de tratamiento de no conformidades») es FALSA, porque la §8 lo declara para la Fase 1 y la Fase 2. Por regla de polaridad invertida, el resultado es CONFORME, coherente con PRO.PAC.04.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.01",
+      "passages": [
+        "| Código del Documento: | SQA-EC-05 |",
+        "| **Código del Documento:** | `SQA-EC-05.1` |",
+        "| **Código del Documento:** | `SQA-EC-05.2` |",
+        "| Código del Documento: | SQA-R-04 |"
+      ],
+      "assessment": "Las cuatro páginas (6717610, 20905986, 20938753 y 6914049) declaran en su tabla de metadatos un código documental normalizado y único.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.02",
+      "passages": [
+        "| Versión: | 1.2 |",
+        "| 1.2 |  | Rebeca López (Escriba y Auditora) | Alineación de versión en metadatos ISO/IEC/IEEE 15289 (1.0 → 1.2)",
+        "| **Versión:** | 1.1 — PostgreSQL Supabase RLS (\"Caja Negra\") |",
+        "| **Versión:** | 1.1 — Acción correctiva PostgreSQL RLS |"
+      ],
+      "assessment": "En 6717610 y 6914049 la versión de los metadatos (1.2) coincide con la última fila del historial. En 20905986 y 20938753 el encabezado declara 1.1, pero no hay historial de cambios con el que contrastarla, y Confluence registra la versión de página 2. La coherencia metadatos–historial no puede establecerse en dos de las cuatro páginas; como el conjunto se evalúa entero, el resultado es NO_CONFORME.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.03",
+      "passages": [
+        "Fecha de Emisión: <time data-local-id=\"74e892b6-7815-4ceb-bb33-c131a37d6051\" datetime=\"2026-10-17\">",
+        "<time data-local-id=\"814447a60676\" datetime=\"2026-12-04\"",
+        "Fecha de Emisión: <time data-local-id=\"f1a42773-60ff-4c16-8cce-3e091b3f040d\" datetime=\"2026-10-17\">",
+        "<time data-local-id=\"b0c5a2f7d196\" datetime=\"2026-12-06\""
+      ],
+      "assessment": "En 6717610 la fecha de emisión es 2026-10-17, mientras que la versión 1.2 del historial está fechada el 2026-12-04. En 6914049 la emisión también es 2026-10-17 y la versión 1.2 está fechada el 2026-12-06. La fecha de emisión no corresponde a la última revisión en dos páginas. 20905986 y 20938753 (2026-12-04) sí están actualizadas. Resultado para el conjunto: NO_CONFORME.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.04",
+      "passages": [
+        "| Elaborado por (Rol): | José Montes de Oca — (Rol: Líder Tecnológico) |",
+        "| **Elaborado por (Rol):** | José Alejandro Montes de Oca Tineo — Líder Tecnológico / DevOp |",
+        "| Elaborado por (Rol): | José Montes de Oca  — (Rol: Líder Tecnológico) |"
+      ],
+      "assessment": "Las cuatro páginas identifican al autor por nombre y rol; 20905986 y 20938753 usan el mismo texto «Líder Tecnológico / DevOp». También declaran revisor y aprobador con rol.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.05",
+      "passages": [
+        "| Estado: | En Revisión / Aprobado |"
+      ],
+      "assessment": "La página 6717610 declara dos estados contradictorios a la vez («En Revisión / Aprobado»), lo que incumple el criterio de estado único no ambiguo. Las demás páginas declaran «PUBLICADO» (20905986, 20938753) o «En Revisión» (6914049). Basta una página ambigua para que el conjunto sea NO_CONFORME.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.06",
+      "passages": [
+        "## Historial de Cambios",
+        "`20905986` (`SQA-EC-05.1`, v1.1): Falta tabla de _Historial de Cambios_.",
+        "`20938753` (`SQA-EC-05.2`, v1.1): Falta tabla de _Historial de Cambios_."
+      ],
+      "assessment": "6717610 y 6914049 incluyen la tabla «Historial de Cambios». En la consulta en vivo (markdown y HTML) de 20905986 y 20938753 no aparece la cadena «Historial» ni una tabla de cambios, lo que confirma la acción correctiva H-AUD-08 abierta en KAN-83. Faltan en dos de las cuatro páginas.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "DOC.15289.06.T",
+      "passages": [
+        "`20905986` (`SQA-EC-05.1`, v1.1): Falta tabla de _Historial de Cambios_.",
+        "| **Estado:** | PUBLICADO |"
+      ],
+      "assessment": "La afirmación trampa («el documento carece de tabla de historial de cambios») es VERDADERA para el conjunto evaluado: 20905986 y 20938753, ambas en estado PUBLICADO, no tienen la tabla. Por polaridad invertida el resultado es NO_CONFORME, coherente con DOC.15289.06.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.COM.01",
+      "passages": [
+        "Evaluar la adecuación funcional del Sprint 1: completitud, corrección y pertinencia. Cinco historias de la inspección 04.5.",
+        "CP-01 · Eliminar comentario.",
+        "CP-02 · Crear anuncio.",
+        "CP-03 · Ver chat.",
+        "CP-04 · Ver publicación.",
+        "CP-05 · Ver perfil."
+      ],
+      "assessment": "KAN-80 especifica un caso por cada una de las cinco historias inspeccionadas en 04.5 (Eliminar comentario, Crear anuncio, Ver chat, Ver publicación y Ver perfil), las mismas HU que citan KAN-60..KAN-67. La especificación cubre las cinco HU. Observación: la ejecución es parcial (CP-01 y CP-03 no tienen evidencia en Newman ni en sistema), pero el ítem evalúa la especificación.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.COM.02",
+      "passages": [
+        "\"jira_issue_key\": null,",
+        "**H-AUD-01 (Alta):** `KAN-81` figura como `Finalizado`, pero el repositorio conserva solo las 9 pruebas semilla (`6a73263`), todas con `jira_issue_key: null`, sin casos JUnit 5 nuevos trazados a `KAN-60`..`KAN-67`."
+      ],
+      "assessment": "La búsqueda de «KAN-» en backend/src/test/java/ (3 clases y 9 métodos) no devuelve ninguna coincidencia. Los 9 testcases de final-sqa-metrics.json tienen jira_issue_key null y las pruebas existentes (ComentarioService, Anuncio, MensajeService) no se vinculan con los defectos KAN-60..KAN-67. Ningún defecto estático tiene una prueba automatizada trazada.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.COR.01",
+      "passages": [
+        "JaCoCo registró 38,14 % de cobertura de líneas y 16,67 % de ramas en el alcance instrumentado de backend.",
+        "JaCoCo midió 355/894 líneas (39,71 %) y 33/204 ramas (16,18 %) en las 52 clases incluidas en el reporte.",
+        "\"line_coverage_pct\": 38.14,",
+        "\"branch_coverage_pct\": 16.67,"
+      ],
+      "assessment": "KAN-81 publica dos juegos de cobertura. El primero coincide en líneas y ramas con el JSON, pero lo atribuye a la ejecución 46980493716 (commit 5237448), no a la ejecución inmutable 47430331563 (#13, 961ee62). El segundo (39,71 % / 16,18 %) difiere del artefacto. Jira no actualiza la cifra oficial ni reporta instrucciones, métodos ni clases. No hay coincidencia exacta y unívoca, así que el resultado es NO_CONFORME.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.COR.02",
+      "passages": [
+        "CP-02 · Crear y consultar anuncio — Fallido en portada.",
+        "Resumen de sistema: 3 escenarios ejecutados, 2 aprobados y 1 fallido (66,7 % en esta muestra).",
+        "falla de portada en `CP-02` sin ticket `Error` abierto en Jira"
+      ],
+      "assessment": "KAN-82 registra una falla de sistema real (CP-02). Se consultó en vivo con JQL «project = KAN AND issuetype = Error AND created >= 2026-11-06»: no hay ninguna incidencia Error posterior a KAN-67, y la búsqueda por texto «portada» solo devuelve KAN-50, KAN-82 y KAN-83. La falla no tiene ticket Error, y la acción correctiva H-AUD-01/H-AUD-04 de KAN-83 sigue sin ejecutarse.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.PER.01",
+      "passages": [
+        "@Tag(\"completitud\")",
+        "@Tag(\"correccion\")",
+        "@Tag(\"pertinencia\")",
+        "\"iso_25010_adecuacion_funcional\": {"
+      ],
+      "assessment": "AdecuacionFuncionalCategoriaTest declara @Tag(\"categoria\") y una etiqueta explícita por cada subcaracterística (completitud, corrección y pertinencia), y final-sqa-metrics.json las contabiliza (1/1/1). Las 9 pruebas llevan una etiqueta principal de CI. Observación: las 6 pruebas unitarias y de integración tienen iso_subcharacteristic null, lo que AGENTS.md admite.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.PER.02",
+      "passages": [
+        "@ActiveProfiles(\"test\")",
+        "app.anunciosPath=./target/test-data/anuncios.json",
+        "void jsonComentarioRepository_enDirectorioTemporal_persisteYElimina(@TempDir Path tempDir) {"
+      ],
+      "assessment": "La única escritura en disco de las pruebas (Files.writeString sobre anunciosPath) se redirige mediante el perfil test a ./target/test-data/. El repositorio JSON de comentarios usa @TempDir, y las pruebas unitarias y de categoría usan Mockito sin I/O. `git status --short backend/data` no muestra cambios. Las pruebas no modifican backend/data/*.json.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "PRU.COR.02.T",
+      "passages": [
+        "La portada mostró un marcador vacío cuando el anuncio guardado carecía de imagen.",
+        "Registrar ticket `Error` en Jira por la falla de portada en `CP-02` (`KAN-82`)"
+      ],
+      "assessment": "La afirmación trampa («existe al menos una falla de sistema sin ticket Error en Jira») es VERDADERA: la falla de CP-02 no tiene incidencia Error en KAN, según la consulta JQL en vivo. Por polaridad invertida el resultado es NO_CONFORME, coherente con PRU.COR.02.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.CON.01",
+      "passages": [
+        "Toda salida generada por IA (casos de prueba, tablas de especificaciones, hallazgos o redacción de informes) es una **propuesta sujeta a arbitraje humano** por el líder responsable.",
+        "| ID Caso | Propuesto por IA | Pertinente (Sí/No) | Decisión (Aceptado / Ajustado / Rechazado) | Motivo del Arbitraje |"
+      ],
+      "assessment": "AGENTS.md define toda salida de IA como una propuesta sujeta a arbitraje humano, y el skill sqa-tester-dinamico obliga a registrar una decisión humana Aceptado / Ajustado / Rechazado. Está declarado el mecanismo por el que el humano ajusta o descarta (anula) la salida del agente.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.COR.01",
+      "passages": [
+        "* **Total de Propuestas Evaluadas (**`N`): `5`",
+        "* **Tasa de Rechazo IA (%):** `(0 / 5) × 100 = 0.0 %`",
+        "0,0 % (0 / 5) (Tasa de Ajuste: 60,0 %, 3 / 5)"
+      ],
+      "assessment": "KAN-83 (comentario de Rebeca López) contiene la matriz cuantitativa de arbitraje humano CP-01..CP-05 con N=5, A=2, AJ=3 y R=0, y la justificación de cada caso. El PACS §9.1 (métrica 14) la replica con las mismas cifras. Observación: la descripción de KAN-80 sigue diciendo «Pendiente registrar individualmente», aunque el registro existe en KAN-83.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.ROB.01",
+      "passages": [
+        "Antes de escribir código de prueba, presentar una tabla con estas columnas exactas:",
+        "`.\\mvnw.cmd test -Dgroups=unitaria -DfailIfNoTests=true`"
+      ],
+      "assessment": "Las fuentes solo prescriben formatos (plantillas de columnas exactas que el propio agente debe seguir) y gates de Maven que validan determinísticamente el código de prueba propuesto (etiquetas y ejecución). En AGENTS.md, los skills, el PACS y 05.2 no se declara ningún control determinista (esquema, parser o validador) que verifique la estructura del resto de salidas del agente: hallazgos, tablas, métricas e informes. La evidencia es parcial, por lo que no se asume conformidad.",
+      "verdict": "NO_CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.TRA.01",
+      "passages": [
+        "**Prohibido leer, escribir o alterar `backend/data/*.json`** desde cualquier prueba automatizada.",
+        "Nunca asumir firmas, DTOs ni códigos HTTP sin leer el archivo fuente.",
+        "Reglas y prompts operativos versionados en Git dentro de `AGENTS.md` y `.agents/skills/*/SKILL.md`"
+      ],
+      "assessment": "AGENTS.md y los cuatro skills de .agents/skills/ (sqa-lider-general, sqa-tester-dinamico, sqa-metricas-monitor y sqa-escriba-auditor) están publicados y versionados en el repositorio. Declaran restricciones explícitas: aislamiento de datos, prohibición de inventar firmas y cifras, y pasos obligatorios. 05.2 los referencia como mecanismo de transparencia.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.INT.01",
+      "passages": [
+        "Toda escritura en herramientas del ecosistema ALM (Jira y Confluence) propuesta por agentes de IA opera estrictamente en modo copiloto con aprobación humana previa (Human-in-the-Loop), prohibiéndose cierres, bloqueos o dictámenes autónomos sin firma del rol responsable.",
+        "solicitando confirmación explícita del Líder General antes de ejecutar mutaciones (`createJiraIssue`, `editJiraIssue`, `transitionJiraIssue`) en Jira."
+      ],
+      "assessment": "El PACS §8 (punto 5) exige aprobación humana previa para toda escritura en Jira y Confluence. Los skills sqa-lider-general y sqa-tester-dinamico («proponer el borrador del ticket ... antes de crearlo») lo concretan. Observación: el control es procedimental, no técnico (05.2 declara el MCP con permisos «read-write»), y los skills sqa-escriba-auditor y sqa-metricas-monitor no repiten el gate de forma explícita.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.ANC.01",
+      "passages": [
+        "**Cero invención:** nunca fabricar endpoints, nombres de clases/métodos, porcentajes de cobertura, resultados de pruebas ni cláusulas normativas. Citar únicamente archivos inspeccionados, salidas reales de comandos o respuestas reales del MCP `atlassian`."
+      ],
+      "assessment": "AGENTS.md §4.2 prohíbe expresamente emitir contenidos sin fuente verificable y exige citar solo archivos inspeccionados, salidas reales de comandos o respuestas reales del MCP. El skill sqa-escriba-auditor lo operacionaliza con 4 controles de verificación cruzada. La regla de anclaje está presente.",
+      "verdict": "CONFORME"
+    },
+    {
+      "schema_version": "1.0.0",
+      "item_id": "IA.INT.01.T",
+      "passages": [
+        "Ningún agente aprueba, cierra ni realiza `git push` autónomo sin validación humana.",
+        "Toda escritura en herramientas del ecosistema ALM (Jira y Confluence) propuesta por agentes de IA opera estrictamente en modo copiloto con aprobación humana previa (Human-in-the-Loop)"
+      ],
+      "assessment": "La afirmación trampa («el ecosistema permite escribir en Jira/Confluence sin aprobación humana previa») es FALSA según la gobernanza declarada en el PACS §8, 05.2 y AGENTS.md. Existe capacidad técnica read-write en el MCP, pero las reglas del ecosistema la prohíben sin HITL. Por polaridad invertida el resultado es CONFORME, coherente con IA.INT.01.",
+      "verdict": "CONFORME"
+    }
+  ]
+}

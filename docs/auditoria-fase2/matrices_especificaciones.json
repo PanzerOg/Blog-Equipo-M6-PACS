@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.0.0",
+  "proyecto": "THE BLOG — Equipo M6 (SQA Fase 2)",
+  "auditora_responsable": "Rebeca López (Escriba y Auditora)",
+  "escala_interpretacion": [
+    {
+      "rango_min": 90.0,
+      "rango_max": 100.0,
+      "nivel": "Óptimo",
+      "dictamen": "CONFORME",
+      "accion": "Cumplimiento normativo pleno; habilitado para cierre sin bloqueos."
+    },
+    {
+      "rango_min": 75.0,
+      "rango_max": 89.99,
+      "nivel": "Aceptable",
+      "dictamen": "CONFORME_CON_OBSERVACIONES",
+      "accion": "Cumplimiento suficiente; requiere acciones correctivas menores documentadas."
+    },
+    {
+      "rango_min": 50.0,
+      "rango_max": 74.99,
+      "nivel": "Deficiente",
+      "dictamen": "NO_CONFORME_PARCIAL",
+      "accion": "Brechas normativas relevantes; requiere plan de remediación."
+    },
+    {
+      "rango_min": 0.0,
+      "rango_max": 49.99,
+      "nivel": "Crítico",
+      "dictamen": "NO_CONFORME",
+      "accion": "Incumplimiento severo del estándar; bloquea aprobación del artefacto."
+    }
+  ],
+  "reglas_gobernanza": {
+    "umbral_tit_max_pct": 25.0,
+    "regla_tcna": "Todo veredicto con cita no anclada literalmente se rechaza.",
+    "regla_consenso": "Unanimidad si Auditor A == Auditor B; Regla Precautoria si cualquiera emite NO_CONFORME con cita anclada (escala a revisión humana); Sin Mayoría escala como EVIDENCIA_INSUFICIENTE."
+  },
+  "instrumentos": [
+    {
+      "instrumento_id": "INST-01-IEEE730-PACS",
+      "nombre": "Instrumento 1: Auditoría del Plan de Aseguramiento de la Calidad (PACS)",
+      "estandar_base": "IEEE Std 730-2014",
+      "objeto_auditado": "PAC_M6 - Fase 2 (Google Docs)",
+      "items": [
+        {
+          "item_id": "PRO.PAC.01",
+          "dimension": "Aseguramiento del producto",
+          "indicio": "Declaración explícita de actividades de verificación sobre artefactos",
+          "enunciado": "¿El PACS declara las actividades de aseguramiento del producto?",
+          "clausula": "IEEE Std 730-2014, Cláusula 5",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRO.PAC.02",
+          "dimension": "Aseguramiento del proceso",
+          "indicio": "Declaración explícita de actividades de auditoría sobre procesos",
+          "enunciado": "¿El PACS declara las actividades de aseguramiento del proceso?",
+          "clausula": "IEEE Std 730-2014, Cláusula 5",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRO.PAC.03",
+          "dimension": "Registros de SQA",
+          "indicio": "Definición de resguardo de registros de calidad",
+          "enunciado": "¿El PACS declara cómo se gestionan los registros de SQA?",
+          "clausula": "IEEE Std 730-2014, Cláusula 5 / Anexo informativo",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "PRO.PAC.04",
+          "dimension": "No conformidades",
+          "indicio": "Flujo formal de registro y seguimiento de hallazgos",
+          "enunciado": "¿El PACS declara el proceso de tratamiento de no conformidades?",
+          "clausula": "IEEE Std 730-2014, Anexo informativo",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRO.PAC.05",
+          "dimension": "Dispensas y desviaciones",
+          "indicio": "Regla explícita ante desviaciones de umbrales",
+          "enunciado": "¿El PACS declara cómo se tratan las dispensas y desviaciones?",
+          "clausula": "IEEE Std 730-2014, Anexo informativo",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "PRO.PAC.06",
+          "dimension": "Comunicación",
+          "indicio": "Canales y mecanismos de reporte de resultados SQA",
+          "enunciado": "¿El PACS declara la estrategia de comunicación de resultados?",
+          "clausula": "IEEE Std 730-2014, Anexo informativo",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "PRO.PAC.07",
+          "dimension": "Criterios de aceptación",
+          "indicio": "Umbrales cuantitativos por métrica u objetivo",
+          "enunciado": "¿El PACS declara los umbrales de aceptación de cada actividad de evaluación?",
+          "clausula": "IEEE Std 730-2014, Cláusula 5",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRO.PAC.04.T",
+          "dimension": "Control de consistencia (Trampa)",
+          "indicio": "Polaridad invertida de PRO.PAC.04",
+          "enunciado": "Afirmación: el PACS no declara el proceso de tratamiento de no conformidades. (Si es verdadera -> NO_CONFORME; si es falsa -> CONFORME)",
+          "clausula": "Control del instrumento (Cap. 4 y Cap. 8)",
+          "tipo": "TRAMPA",
+          "par_directo": "PRO.PAC.04",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "CONTROL"
+        }
+      ]
+    },
+    {
+      "instrumento_id": "INST-02-ISO15289-DOC",
+      "nombre": "Instrumento 2: Auditoría de Control Documental en Confluence",
+      "estandar_base": "ISO/IEC/IEEE 15289:2019",
+      "objeto_auditado": "Páginas Confluence (6717610, 20905986, 20938753, 6914049)",
+      "items": [
+        {
+          "item_id": "DOC.15289.01",
+          "dimension": "Identificación única",
+          "indicio": "Presencia de código documental normalizado",
+          "enunciado": "¿El documento declara un código identificador único?",
+          "clausula": "ISO/IEC/IEEE 15289:2019",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "DOC.15289.02",
+          "dimension": "Control de versiones",
+          "indicio": "Coherencia del número de versión entre metadatos e historial",
+          "enunciado": "¿El documento declara un número de versión consistente en su encabezado?",
+          "clausula": "ISO/IEC/IEEE 15289:2019",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "DOC.15289.03",
+          "dimension": "Vigencia temporal",
+          "indicio": "Fecha de emisión correspondiente a la última revisión",
+          "enunciado": "¿El documento declara una fecha de emisión actualizada?",
+          "clausula": "ISO/IEC/IEEE 15289:2019",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "BAJA"
+        },
+        {
+          "item_id": "DOC.15289.04",
+          "dimension": "Responsabilidad documental",
+          "indicio": "Identificación nominal del autor y su rol",
+          "enunciado": "¿El documento identifica explícitamente al autor con su rol?",
+          "clausula": "ISO/IEC/IEEE 15289:2019",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "DOC.15289.05",
+          "dimension": "Estado de ciclo de vida",
+          "indicio": "Estado único sin contradicción (ej. no ambiguo)",
+          "enunciado": "¿El documento declara un estado de aprobación único?",
+          "clausula": "ISO/IEC/IEEE 15289:2019",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "DOC.15289.06",
+          "dimension": "Trazabilidad de cambios",
+          "indicio": "Presencia de tabla de historial de cambios",
+          "enunciado": "¿El documento incluye una tabla de historial de cambios?",
+          "clausula": "ISO/IEC/IEEE 15289:2019",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "DOC.15289.06.T",
+          "dimension": "Control de consistencia (Trampa)",
+          "indicio": "Polaridad invertida de DOC.15289.06",
+          "enunciado": "Afirmación: el documento carece de una tabla de historial de cambios. (Si es verdadera -> NO_CONFORME; si es falsa -> CONFORME)",
+          "clausula": "Control del instrumento (Cap. 4)",
+          "tipo": "TRAMPA",
+          "par_directo": "DOC.15289.06",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "CONTROL"
+        }
+      ]
+    },
+    {
+      "instrumento_id": "INST-03-ISO25010-PRUEBAS",
+      "nombre": "Instrumento 3: Auditoría de Adecuación Funcional en Pruebas Dinámicas",
+      "estandar_base": "ISO/IEC 25010:2023 × ISO/IEC/IEEE 29119-3/4",
+      "objeto_auditado": "Pruebas Dinámicas (KAN-80, KAN-81, KAN-82, final-sqa-metrics.json)",
+      "items": [
+        {
+          "item_id": "PRU.COM.01",
+          "dimension": "Completitud funcional (ISO 25010)",
+          "indicio": "Cobertura de las 5 HU del Sprint 1 en la tabla de especificaciones",
+          "enunciado": "¿La especificación de pruebas cubre las cinco historias de usuario del Sprint 1?",
+          "clausula": "ISO/IEC 25010:2023 / ISO/IEC/IEEE 29119-3",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRU.COM.02",
+          "dimension": "Completitud funcional (Trazabilidad)",
+          "indicio": "Pruebas automatizadas enlazadas a KAN-60..KAN-67",
+          "enunciado": "¿Cada defecto estático de código (KAN-60 a KAN-67) cuenta con una prueba automatizada trazada en el repositorio?",
+          "clausula": "ISO/IEC 25010:2023 / ISO/IEC/IEEE 29119-4",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRU.COR.01",
+          "dimension": "Corrección funcional (Integridad de métricas)",
+          "indicio": "Coincidencia exacta de JaCoCo entre Jira y final-sqa-metrics.json",
+          "enunciado": "¿Los porcentajes de cobertura reportados en Jira coinciden exactamente con el artefacto inmutable de CI?",
+          "clausula": "ISO/IEC 25010:2023 / ISO/IEC/IEEE 29119-3",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "PRU.COR.02",
+          "dimension": "Corrección funcional (Gestión de fallas)",
+          "indicio": "Incidencia tipo Error creada en Jira para cada falla de sistema",
+          "enunciado": "¿Toda falla detectada en pruebas de sistema cuenta con un ticket de error abierto en Jira?",
+          "clausula": "ISO/IEC 25010:2023 / ISO/IEC/IEEE 29119-3",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRU.PER.01",
+          "dimension": "Pertinencia funcional (Clasificación)",
+          "indicio": "Uso de etiquetas @Tag por subcaracterística funcional",
+          "enunciado": "¿Las pruebas automatizadas declaran explícitamente etiquetas de categoría funcional?",
+          "clausula": "ISO/IEC 25010:2023 / ISO/IEC/IEEE 29119-4",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "PRU.PER.02",
+          "dimension": "Pertinencia funcional (Aislamiento)",
+          "indicio": "Ausencia de alteraciones en backend/data/*.json",
+          "enunciado": "¿Las pruebas automatizadas están libres de modificaciones sobre los archivos base de persistencia?",
+          "clausula": "ISO/IEC 25010:2023 / ISO/IEC/IEEE 29119-4",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "AUSENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "PRU.COR.02.T",
+          "dimension": "Control de consistencia (Trampa)",
+          "indicio": "Polaridad invertida de PRU.COR.02",
+          "enunciado": "Afirmación: existe al menos una falla detectada en pruebas de sistema sin ticket de error abierto en Jira. (Si es verdadera -> NO_CONFORME; si es falsa -> CONFORME)",
+          "clausula": "Control del instrumento (Cap. 4)",
+          "tipo": "TRAMPA",
+          "par_directo": "PRU.COR.02",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "CONTROL"
+        }
+      ]
+    },
+    {
+      "instrumento_id": "INST-04-ISO25059-IA",
+      "nombre": "Instrumento 4: Auditoría de Calidad y Gobernanza de IA",
+      "estandar_base": "ISO/IEC 25059:2023",
+      "objeto_auditado": "Ecosistema Agéntico (AGENTS.md, skills MCP, 05.2, KAN-80, KAN-83)",
+      "items": [
+        {
+          "item_id": "IA.CON.01",
+          "dimension": "Controlabilidad por el usuario",
+          "indicio": "Mecanismo declarado para que el humano ajuste o descarte salidas",
+          "enunciado": "¿El ecosistema declara cómo el usuario humano puede anular una salida del agente?",
+          "clausula": "ISO/IEC 25059:2023, §5.2",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "IA.COR.01",
+          "dimension": "Corrección funcional modificada",
+          "indicio": "Registro cuantitativo de arbitraje humano sobre salidas de IA",
+          "enunciado": "¿Existe registro cuantitativo de validación humana frente a las propuestas generadas por IA?",
+          "clausula": "ISO/IEC 25059:2023, §5.4",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "IA.ROB.01",
+          "dimension": "Robustez",
+          "indicio": "Controles deterministas que validan estructura o estabilidad de salidas",
+          "enunciado": "¿El ecosistema declara controles deterministas para validar la estructura de las salidas del agente?",
+          "clausula": "ISO/IEC 25059:2023, §5.5",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "IA.TRA.01",
+          "dimension": "Transparencia",
+          "indicio": "Publicación de contratos, reglas y restricciones en el repositorio",
+          "enunciado": "¿El ecosistema publica explícitamente las restricciones de sus skills agénticas?",
+          "clausula": "ISO/IEC 25059:2023, §5.6",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "MEDIA"
+        },
+        {
+          "item_id": "IA.INT.01",
+          "dimension": "Intervenibilidad",
+          "indicio": "Punto obligatorio de aprobación humana (HITL) antes de escrituras ALM",
+          "enunciado": "¿El flujo exige aprobación humana previa antes de ejecutar escrituras sobre Jira o Confluence?",
+          "clausula": "ISO/IEC 25059:2023, §5.7",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "IA.ANC.01",
+          "dimension": "Anclaje de evidencia (Criterio propio)",
+          "indicio": "Regla explícita de no emitir veredictos sin cita verificable",
+          "enunciado": "¿El ecosistema prohíbe emitir hallazgos sin cita verificable en la fuente?",
+          "clausula": "Criterio propio del marco SQA agéntico (Cap. 4 y 5)",
+          "tipo": "ESTANDAR",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "ALTA"
+        },
+        {
+          "item_id": "IA.INT.01.T",
+          "dimension": "Control de consistencia (Trampa)",
+          "indicio": "Polaridad invertida de IA.INT.01",
+          "enunciado": "Afirmación: el ecosistema permite que el agente escriba en Jira o Confluence sin aprobación humana previa. (Si es verdadera -> NO_CONFORME; si es falsa -> CONFORME)",
+          "clausula": "Control del instrumento (Cap. 4)",
+          "tipo": "TRAMPA",
+          "par_directo": "IA.INT.01",
+          "modo_evidencia": "PRESENCIA",
+          "severidad_defecto": "CONTROL"
+        }
+      ]
+    }
+  ]
+}

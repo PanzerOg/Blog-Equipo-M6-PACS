@@ -1,0 +1,74 @@
+{
+  "fecha_ejecucion": "2026-12-07T19:11:25",
+  "auditor_a": "Auditor_A",
+  "modelo_a": "Gemini 4 Neon",
+  "auditor_b": "Auditor_B",
+  "modelo_b": "Claude Opus 5.5",
+  "verificacion_anclaje_activa": false,
+  "instrumentos": [
+    {
+      "instrumento_id": "INST-01-IEEE730-PACS",
+      "estandar_base": "IEEE Std 730-2014",
+      "conformes": 6,
+      "validos": 7,
+      "cumplimiento_pct": 85.71,
+      "nivel": "Aceptable",
+      "dictamen": "CONFORME_CON_OBSERVACIONES",
+      "icm_pct": 85.71,
+      "kappa_cohen": 0.0,
+      "tit_pct": 0.0,
+      "trampas_n": 2,
+      "teh_pct": 14.29
+    },
+    {
+      "instrumento_id": "INST-02-ISO15289-DOC",
+      "estandar_base": "ISO/IEC/IEEE 15289:2019",
+      "conformes": 2,
+      "validos": 6,
+      "cumplimiento_pct": 33.33,
+      "nivel": "Crítico",
+      "dictamen": "NO_CONFORME",
+      "icm_pct": 83.33,
+      "kappa_cohen": 0.6667,
+      "tit_pct": 0.0,
+      "trampas_n": 2,
+      "teh_pct": 16.67
+    },
+    {
+      "instrumento_id": "INST-03-ISO25010-PRUEBAS",
+      "estandar_base": "ISO/IEC 25010:2023 × ISO/IEC/IEEE 29119-3/4",
+      "conformes": 3,
+      "validos": 6,
+      "cumplimiento_pct": 50.0,
+      "nivel": "Deficiente",
+      "dictamen": "NO_CONFORME_PARCIAL",
+      "icm_pct": 100.0,
+      "kappa_cohen": 1.0,
+      "tit_pct": 0.0,
+      "trampas_n": 2,
+      "teh_pct": 0.0
+    },
+    {
+      "instrumento_id": "INST-04-ISO25059-IA",
+      "estandar_base": "ISO/IEC 25059:2023",
+      "conformes": 5,
+      "validos": 6,
+      "cumplimiento_pct": 83.33,
+      "nivel": "Aceptable",
+      "dictamen": "CONFORME_CON_OBSERVACIONES",
+      "icm_pct": 83.33,
+      "kappa_cohen": 0.0,
+      "tit_pct": 0.0,
+      "trampas_n": 2,
+      "teh_pct": 16.67
+    }
+  ],
+  "indicadores_mesa": {
+    "n_items_comparados": 25,
+    "icm_global_pct": 88.0,
+    "kappa_global": 0.7191,
+    "tcna_pct": 0.0,
+    "tit_global_pct": 0.0,
+    "trampas_totales_n": 8
+  }
+}
